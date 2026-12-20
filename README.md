@@ -617,7 +617,6 @@
     .hydrant-pin-marker { background: transparent; border: none; }
     .hydrant-pin-bubble { width: 28px; height: 28px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; border: 2.5px solid #ffffff; box-shadow: 0 4px 10px rgba(15, 23, 42, 0.35); }
     .hydrant-pin-bubble i { transform: rotate(45deg); color: #ffffff; font-size: 12px; }
-    .hydrant-status-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
     .hydrant-popup-box { font-size: 12px; line-height: 1.45; min-width: 190px; }
     .hydrant-popup-box strong { font-size: 13px; color: #0f172a; display: block; margin-bottom: 4px; }
     .hydrant-popup-btn { display: inline-flex; align-items: center; gap: 5px; margin-top: 7px; padding: 5px 9px; border-radius: 7px; border: none; cursor: pointer; background: #16a34a; color: #ffffff; font-weight: 700; font-size: 11px; }
@@ -664,6 +663,19 @@
 
     .admin-card { background: #ffffff; border: 1px solid var(--border-light); border-top: 4px solid var(--fire-red); border-radius: 18px; padding: 18px; width: 100%; }
     .admin-card h2 { font-size: 16px; font-weight: 800; color: var(--text-dark); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border-light); padding-bottom: 10px; }
+    .admin-top-bar { background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #7f1d1d 100%); border-bottom: 4px solid var(--fire-amber); border-radius: 18px; padding: 16px 20px; color: #ffffff; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .admin-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+    .admin-kpi-box { background: #ffffff; border: 1px solid var(--border-light); border-left: 4px solid var(--fire-red); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+    .admin-kpi-box small { font-size: 11px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+    .admin-kpi-box strong { font-size: 18px; color: var(--text-dark); font-weight: 900; }
+    .admin-tab-bar { display: flex; gap: 8px; flex-wrap: wrap; background: #ffffff; border: 1px solid var(--border-light); border-radius: 16px; padding: 8px; }
+    .admin-tab-btn { flex: 1 1 170px; min-height: 42px; padding: 9px 14px; border-radius: 11px; border: 1px solid transparent; background: #f8fafc; color: #334155; font-size: 12.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; transition: all 0.16s ease; }
+    .admin-tab-btn:hover { background: #e2e8f0; color: #0f172a; }
+    .admin-tab-btn.active { background: #0f172a; color: #fbbf24; border-color: #fbbf24; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16); }
+    .admin-tab-panel { display: none; flex-direction: column; gap: 16px; }
+    .admin-tab-panel.active { display: flex; }
+    .admin-subgrid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .admin-inline-filter { display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 8px; margin-bottom: 12px; }
     .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
     .info-box { background: #f8fafc; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-light); border-left: 4px solid var(--fire-red); }
     .info-box small { color: var(--text-muted); font-size: 11px; display: block; margin-bottom: 2px; }
@@ -713,6 +725,8 @@
       .module-info h4 { font-size: 13px; }
       .module-info p { font-size: 11px; }
       .java-form-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+      .admin-subgrid-2 { grid-template-columns: minmax(0, 1fr); }
+      .admin-inline-filter { grid-template-columns: minmax(0, 1fr); }
       .java-field.span-2 { grid-column: 1 / -1; }
       .checkbox-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .banner-open-btn { display: none; }
@@ -792,7 +806,7 @@
   <div id="pinModal" class="modal-backdrop">
     <div class="modal-box">
       <h3 id="pinModalTitle" style="font-size: 16px; font-weight: 800; color: #0f172a; margin-bottom: 6px;">Yetkili Şifresi</h3>
-      <p style="font-size: 12.5px; color: #64748b; margin-bottom: 12px;">Düzenleme, silme, eğitim kaydı, mail gönderimi veya PDF/Excel çıktı işlemi için şifreyi giriniz.</p>
+      <p id="pinModalDesc" style="font-size: 12.5px; color: #64748b; margin-bottom: 12px;">Düzenleme, silme, eğitim kaydı, mail gönderimi veya PDF/Excel çıktı işlemi için vardiya şifresini giriniz.</p>
       <input type="password" id="pinInput" class="java-input" inputmode="numeric" style="text-align: center; letter-spacing: 3px; font-weight: 800; margin-bottom: 12px;" placeholder="••••••" onkeydown="if(event.key==='Enter') confirmPinModal()" />
       <div style="display: flex; gap: 8px; justify-content: center;">
         <button type="button" class="j-btn j-btn-red" onclick="confirmPinModal()">Onayla</button>
@@ -845,7 +859,7 @@
       <nav class="nav-menu" id="nav-menu"></nav>
 
       <div class="sidebar-footer">
-        <a href="tel:05323943946" class="call-btn" title="Murat Amiri Ara">
+        <a href="tel:05323943946" id="sidebar-amir-call-link" class="call-btn" title="Murat Amiri Ara">
           <i class="fa-solid fa-phone-volume"></i> <span class="btn-text">Murat Amiri Ara</span>
         </a>
         <button class="admin-btn" id="admin-nav-btn" onclick="openAdminSection()" title="Admin Paneli">
@@ -918,7 +932,7 @@
                 <div>
                   <div class="hero-badge"><span class="dot"></span> <span id="hero-shift-badge">A VARDİYASI</span> • GÖREVE HAZIR</div>
                   <h2 class="hero-title" id="hero-shift-title">A Vardiyası İtfaiye Komuta & Operasyon Portalı</h2>
-                  <p class="hero-sub">Vardiya Amiri <strong>Murat ORTAÇ</strong> • Aktif Giriş: <strong id="hero-user-name">Misafir</strong> • <span id="sync-status-label">Google Sheet Senkronizasyonu Hazır</span></p>
+                  <p class="hero-sub">Vardiya Amiri <strong id="hero-commander-name">Murat ORTAÇ</strong> • Aktif Giriş: <strong id="hero-user-name">Misafir</strong> • <span id="sync-status-label">Google Sheet Senkronizasyonu Hazır</span></p>
                 </div>
               </div>
               <div class="hero-right">
@@ -938,13 +952,13 @@
               <h3><i class="fa-solid fa-truck-fast"></i> Acil İletişim & Meteoroloji</h3>
             </div>
             <div class="bottom-ops-grid">
-              <a href="tel:05323943946" class="ops-card emergency">
+              <a href="tel:05323943946" id="home-amir-call-link" class="ops-card emergency">
                 <div class="ops-icon" style="background: rgba(255,255,255,0.2); color: #fff;">
                   <i class="fa-solid fa-phone-volume"></i>
                 </div>
                 <div class="ops-text">
                   <strong>Murat Amiri Ara (Direkt Hat)</strong>
-                  <small>0532 394 39 46 • Vardiya Amiri</small>
+                  <small id="home-amir-call-sub">0532 394 39 46 • Vardiya Amiri</small>
                 </div>
               </a>
 
@@ -981,23 +995,10 @@
             <div class="java-card">
               <div class="java-card-header" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
                 <div class="java-card-title"><i class="fa-solid fa-phone-volume"></i> ACİL DURUM TELEFONLARI</div>
+                <button type="button" class="j-btn j-btn-light j-btn-sm" onclick="syncAllFromSheet(true)"><i class="fa-solid fa-rotate"></i> Sheet Senkron</button>
               </div>
             </div>
-            <div class="sabit-hatlar">
-              <div class="hat-kart btn-ihbar"><div class="hat-bilgi"><span>🚨</span><span class="hat-metin">AOSB İHBAR HATTI: 0322 394 39 46</span></div><a href="tel:03223943946" class="btn-ara">Ara</a></div>
-              <div class="hat-kart btn-itfaiye"><div class="hat-bilgi"><span>👨‍🚒</span><span class="hat-metin">İTFAİYE VARDİYA TEL: 0552 981 63 99</span></div><a href="tel:05529816399" class="btn-ara">Ara</a></div>
-              <div class="hat-kart btn-elektrik"><div class="hat-bilgi"><span>⚡</span><span class="hat-metin">ELEKTRİK VARDİYA TEL: 0533 418 14 02</span></div><a href="tel:05334181402" class="btn-ara">Ara</a></div>
-              <div class="hat-kart btn-dogalgaz"><div class="hat-bilgi"><span>🔥</span><span class="hat-metin">DOĞALGAZ VARDİYA TEL: 0501 745 11 69</span></div><a href="tel:05017451169" class="btn-ara">Ara</a></div>
-              <div class="hat-kart btn-aksa"><div class="hat-bilgi"><span>🔥</span><span class="hat-metin">AKSA DOĞALGAZ: 0322 394 48 28</span></div><a href="tel:03223944828" class="btn-ara">Ara</a></div>
-              <div class="hat-kart btn-afad"><div class="hat-bilgi"><span>🟧</span><span class="hat-metin">AFAD: 0322 394 36 74</span></div><a href="tel:03223943674" class="btn-ara">Ara</a></div>
-              <div class="hat-kart btn-jandarma"><div class="hat-bilgi"><span>🚓</span><span class="hat-metin">Suluca Jandarma Karakolu: 0322 355 31 60</span></div><a href="tel:03223553160" class="btn-ara">Ara</a></div>
-              <div class="hat-kart btn-otoyol"><div class="hat-bilgi"><span>🚔</span><span class="hat-metin">AOSB Otoyol Jandarma: 0322 323 29 22</span></div><a href="tel:03223232922" class="btn-ara">Ara</a></div>
-              <div class="hat-kart btn-osgb"><div class="hat-bilgi"><span>🦺</span><span class="hat-metin">Çukurova OSGB: 0322 550 05 55</span></div><a href="tel:03225500555" class="btn-ara">Ara</a></div>
-              <div class="hat-kart btn-altyapi"><div class="hat-bilgi"><span>🛠️</span><span class="hat-metin">AOSB ALT YAPI BİRİMİ ABDULLAH S.: 0530 475 90 41</span></div><a href="tel:05304759041" class="btn-ara">Ara</a></div>
-              <div class="hat-kart btn-kepce"><div class="hat-bilgi"><span>🚜</span><span class="hat-metin">AOSB KEPÇE RAMAZAN K.: 0530 487 14 33</span></div><a href="tel:05304871433" class="btn-ara">Ara</a></div>
-              <div class="hat-kart btn-fatih"><div class="hat-bilgi"><span>👤</span><span class="hat-metin">AOSB FATİH B.: 0552 776 58 84</span></div><a href="tel:05527765884" class="btn-ara">Ara</a></div>
-              <div class="hat-kart btn-Mrtortc"><div class="hat-bilgi"><span>👨‍🚒</span><span class="hat-metin">Murat Amir: 0532 394 39 46</span></div><a href="tel:05323943946" class="btn-ara">Ara</a></div>
-            </div>
+            <div class="sabit-hatlar" id="emergency-phones-list"></div>
           </div>
         </div>
 
@@ -1028,7 +1029,7 @@
               <h2><i class="fa-solid fa-user-shield"></i> Yönetici Girişi</h2>
               <div class="java-field" style="margin-bottom: 12px;">
                 <label class="java-label">Admin Kullanıcı Adı (TC)</label>
-                <input type="text" id="admin-user" class="java-input" inputmode="numeric" placeholder="12544424006" />
+                <input type="text" id="admin-user" class="java-input" inputmode="numeric" placeholder="11 haneli T.C. Kimlik No" />
               </div>
               <div class="java-field" style="margin-bottom: 14px;">
                 <label class="java-label">Admin Şifresi</label>
@@ -1040,182 +1041,345 @@
               <p id="admin-login-error" style="color: #dc2626; font-size: 12.5px; font-weight: 700; margin-top: 10px; display: none;">Kullanıcı adı veya şifre hatalı!</p>
             </div>
 
-            <div id="admin-dashboard" style="display: none; flex-direction: column; gap: 16px;">
-              <div class="admin-card">
-                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-light); padding-bottom: 10px; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
-                  <h2 style="border: none; margin: 0; padding: 0;"><i class="fa-solid fa-id-card-clip"></i> Yönetici Bilgileri</h2>
-                  <button type="button" class="j-btn j-btn-dark j-btn-sm" onclick="logoutAdmin()"><i class="fa-solid fa-power-off"></i> Çıkış Yap</button>
+            <div id="admin-dashboard" style="display: none; flex-direction: column; gap: 14px;">
+              <div class="admin-top-bar">
+                <div>
+                  <h2 style="font-size: 17px; font-weight: 900; display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-shield-halved" style="color:#fbbf24;"></i> YÖNETİCİ KONTROL MERKEZİ</h2>
+                  <p style="font-size: 12px; color:#cbd5e1; margin-top: 2px;">Profil, PIN, tanımlar, personel/araç ve duyuru yönetimini sekmeler üzerinden düzenleyin.</p>
                 </div>
-                <div class="info-grid">
-                  <div class="info-box"><small>Yönetici Adı / Ünvan</small><strong>Murat ORTAÇ - Vardiya Amiri</strong></div>
-                  <div class="info-box"><small>Admin Kullanıcı TC</small><strong>12544424006</strong></div>
-                  <div class="info-box"><small>Admin Şifresi</small><strong>394397</strong></div>
-                  <div class="info-box"><small>E-Posta Adresi</small><strong>personelegitmeni@gmail.com</strong></div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="j-btn j-btn-light j-btn-sm" onclick="syncAllFromSheet(true)"><i class="fa-solid fa-rotate"></i> Sheet Senkron</button>
+                  <button type="button" class="j-btn j-btn-dark j-btn-sm" onclick="logoutAdmin()"><i class="fa-solid fa-power-off"></i> Çıkış Yap</button>
                 </div>
               </div>
 
-              <div class="admin-card">
-                <h2><i class="fa-solid fa-folder-plus"></i> Sol Menü Sekme & Link Yönetimi (Site İçi Görünüm)</h2>
-                <form id="customTabForm" onsubmit="saveCustomTab(event)">
-                  <input type="hidden" id="edit-custom-tab-id" value="" />
+              <div class="admin-kpi-grid">
+                <div class="admin-kpi-box"><small>Aktif Personel</small><strong id="admin-kpi-personnel">0</strong></div>
+                <div class="admin-kpi-box" style="border-left-color:#2563eb;"><small>Kayıtlı Araç</small><strong id="admin-kpi-vehicles">0</strong></div>
+                <div class="admin-kpi-box" style="border-left-color:#d97706;"><small>Özel Sekme</small><strong id="admin-kpi-tabs">0</strong></div>
+                <div class="admin-kpi-box" style="border-left-color:#16a34a;"><small>Duyuru / Log</small><strong id="admin-kpi-ann-logs">0 / 0</strong></div>
+              </div>
+
+              <div class="admin-tab-bar" role="tablist">
+                <button type="button" class="admin-tab-btn active" data-admin-tab="security" onclick="switchAdminTab('security', this)"><i class="fa-solid fa-shield-keyhole"></i> Genel & Güvenlik</button>
+                <button type="button" class="admin-tab-btn" data-admin-tab="definitions" onclick="switchAdminTab('definitions', this)"><i class="fa-solid fa-sliders"></i> Tanımlar & Menüler</button>
+                <button type="button" class="admin-tab-btn" data-admin-tab="roster" onclick="switchAdminTab('roster', this)"><i class="fa-solid fa-users-gear"></i> Personel & Araçlar</button>
+                <button type="button" class="admin-tab-btn" data-admin-tab="comms" onclick="switchAdminTab('comms', this)"><i class="fa-solid fa-bullhorn"></i> Duyuru & Loglar</button>
+              </div>
+
+              <div class="admin-tab-panel active" id="admin-tab-security">
+                <div class="admin-card">
+                  <h2><i class="fa-solid fa-id-card-clip"></i> Yönetici Bilgileri & Profil Güncelleme</h2>
+                  <div class="info-grid" style="margin-bottom: 14px;">
+                    <div class="info-box"><small>Yönetici Adı / Ünvan</small><strong id="admin-info-name">Murat ORTAÇ - Vardiya Amiri</strong></div>
+                    <div class="info-box"><small>Admin Kullanıcı TC</small><strong id="admin-info-tc">•••••••••••</strong></div>
+                    <div class="info-box"><small>Admin Şifresi</small><strong>•••••• (F12 Korumalı)</strong></div>
+                    <div class="info-box"><small>Telefon / E-Posta</small><strong id="admin-info-contact">05323943946</strong></div>
+                  </div>
                   <div class="java-form-grid">
-                    <div class="java-field"><label class="java-label">Sekme Adı</label><input type="text" id="custom-tab-title" class="java-input" placeholder="Örn: Vardiya Çizelgesi / BYKHY Rehberi" required /></div>
-                    <div class="java-field"><label class="java-label">Sekme Linki (URL)</label><input type="url" id="custom-tab-url" class="java-input" placeholder="https://..." required /></div>
                     <div class="java-field">
-                      <label class="java-label">İkon Seçimi</label>
-                      <select id="custom-tab-icon" class="java-select">
-                        <option value="fa-link">Bağlantı İkonu</option>
-                        <option value="fa-file-lines">Belge / Rapor</option>
-                        <option value="fa-calendar-days">Takvim / Vardiya</option>
-                        <option value="fa-map-location-dot">Harita / Bölge</option>
-                        <option value="fa-shield-halved">Güvenlik / Mevzuat</option>
-                        <option value="fa-table">Tablo / Sheet</option>
-                      </select>
+                      <label class="java-label">Yeni Admin Şifresi</label>
+                      <input type="password" id="admin-new-pass-input" class="java-input" placeholder="Yeni şifre (boş bırakılırsa değişmez)" />
                     </div>
                     <div class="java-field">
-                      <label class="java-label">Sekme Durumu</label>
-                      <select id="custom-tab-status" class="java-select">
-                        <option value="AKTIF">AKTIF</option>
-                        <option value="PASIF">PASIF</option>
-                      </select>
+                      <label class="java-label">Yönetici Telefon Numarası</label>
+                      <input type="text" id="admin-new-phone-input" class="java-input" placeholder="0532 394 39 46" />
                     </div>
                   </div>
                   <div class="btn-row-java">
-                    <button type="submit" class="j-btn j-btn-red" id="customTabSubmitBtn"><i class="fa-solid fa-plus"></i> Sekme Ekle</button>
-                    <button type="button" class="j-btn j-btn-light" id="customTabCancelBtn" style="display:none;" onclick="cancelCustomTabEdit()">Vazgeç</button>
+                    <button type="button" class="j-btn j-btn-green" onclick="updateAdminProfile()"><i class="fa-solid fa-floppy-disk"></i> Şifre ve Telefonu Güncelle</button>
                   </div>
-                </form>
-                <div class="data-table-wrap" style="margin-top: 14px;">
-                  <table class="records-table">
-                    <thead><tr><th>#</th><th>Sekme Adı</th><th>Atanan Link</th><th>Durum</th><th>Eklenme</th><th>İşlemler</th></tr></thead>
-                    <tbody id="admin-custom-tabs-tbody"></tbody>
-                  </table>
+                </div>
+
+                <div class="admin-subgrid-2">
+                  <div class="admin-card">
+                    <h2><i class="fa-solid fa-key"></i> Giriş Durumu & Ortak Şifre</h2>
+                    <div class="status-btn-group">
+                      <button type="button" id="btn-set-active" class="status-btn active-mode" onclick="setPortalLockState(true)"><i class="fa-solid fa-shield-check"></i> AKTİF (Şifre & T.C. Zorunlu)</button>
+                      <button type="button" id="btn-set-passive" class="status-btn passive-mode" onclick="setPortalLockState(false)"><i class="fa-solid fa-door-open"></i> PASİF (Herkese Açık)</button>
+                    </div>
+                    <p id="lock-status-text" style="font-size: 12.5px; font-weight: 800; margin-bottom: 14px;">Mevcut Durum: Yükleniyor...</p>
+                    <div class="java-field">
+                      <label class="java-label">Ortak Kullanıcı Giriş Şifresi</label>
+                      <div style="display: flex; gap: 8px;">
+                        <input type="password" id="site-password-setting" class="java-input" placeholder="Yeni ortak şifre" />
+                        <button type="button" class="j-btn j-btn-green" onclick="saveSitePassword()"><i class="fa-solid fa-floppy-disk"></i> Kaydet</button>
+                      </div>
+                    </div>
+                    <p id="settings-saved-msg" style="color: #16a34a; font-size: 12.5px; font-weight: 800; display: none; margin-top: 10px;"><i class="fa-solid fa-circle-check"></i> Ayarlar Google Sheet ile senkronize edildi!</p>
+                  </div>
+
+                  <div class="admin-card">
+                    <h2><i class="fa-solid fa-lock-open"></i> Vardiya Bazlı İşlem & Çıktı Şifreleri</h2>
+                    <div class="java-form-grid">
+                      <div class="java-field"><label class="java-label">A Vardiyası Şifresi</label><input type="password" id="shift-pin-A" class="java-input" placeholder="Örn: 394393" /></div>
+                      <div class="java-field"><label class="java-label">B Vardiyası Şifresi</label><input type="password" id="shift-pin-B" class="java-input" placeholder="Örn: 394394" /></div>
+                      <div class="java-field"><label class="java-label">C Vardiyası Şifresi</label><input type="password" id="shift-pin-C" class="java-input" placeholder="Örn: 394395" /></div>
+                      <div class="java-field"><label class="java-label">D Vardiyası Şifresi</label><input type="password" id="shift-pin-D" class="java-input" placeholder="Örn: 394396" /></div>
+                    </div>
+                    <div class="btn-row-java">
+                      <button type="button" class="j-btn j-btn-amber" onclick="saveShiftPins()"><i class="fa-solid fa-key"></i> Vardiya Şifrelerini Kaydet</button>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <div class="admin-card">
-                <h2><i class="fa-solid fa-key"></i> Giriş Durumu, Ortak Şifre ve Silme / Düzenleme / Çıktı Şifresi</h2>
-                <div class="status-btn-group">
-                  <button type="button" id="btn-set-active" class="status-btn active-mode" onclick="setPortalLockState(true)"><i class="fa-solid fa-shield-check"></i> AKTİF (Şifre & T.C. Zorunlu)</button>
-                  <button type="button" id="btn-set-passive" class="status-btn passive-mode" onclick="setPortalLockState(false)"><i class="fa-solid fa-door-open"></i> PASİF (Herkese Açık)</button>
-                </div>
-                <p id="lock-status-text" style="font-size: 12.5px; font-weight: 800; margin-bottom: 14px;">Mevcut Durum: Yükleniyor...</p>
-                <div class="java-form-grid">
-                  <div class="java-field">
-                    <label class="java-label">Ortak Kullanıcı Giriş Şifresi</label>
-                    <div style="display: flex; gap: 8px;">
-                      <input type="text" id="site-password-setting" class="java-input" placeholder="12345" />
-                      <button type="button" class="j-btn j-btn-green" onclick="saveSitePassword()"><i class="fa-solid fa-floppy-disk"></i> Kaydet</button>
+              <div class="admin-tab-panel" id="admin-tab-definitions">
+                <div class="admin-subgrid-2">
+                  <div class="admin-card">
+                    <h2><i class="fa-solid fa-toolbox"></i> Ekipmanlar Dolap Listesi Yönetimi</h2>
+                    <div class="java-form-grid" style="margin-bottom: 12px;">
+                      <div class="java-field">
+                        <label class="java-label">Dolap Adı</label>
+                        <input type="text" id="cabinet-name-input" class="java-input" placeholder="Örn: KUPA İÇİ, SOL ÖN..." />
+                      </div>
+                      <div class="java-field">
+                        <label class="java-label">Sıra</label>
+                        <input type="number" id="cabinet-order-input" class="java-input" min="1" placeholder="Otomatik" />
+                      </div>
+                    </div>
+                    <div class="btn-row-java">
+                      <button type="button" class="j-btn j-btn-blue" onclick="addOrUpdateCabinet()"><i class="fa-solid fa-plus"></i> Dolap Ekle / Güncelle</button>
+                      <button type="button" class="j-btn j-btn-light" onclick="resetCabinetForm()">Temizle</button>
+                    </div>
+                    <div class="data-table-wrap" style="margin-top: 12px;">
+                      <table class="records-table">
+                        <thead><tr><th>#</th><th>Dolap Adı</th><th>İşlemler</th></tr></thead>
+                        <tbody id="admin-cabinets-tbody"></tbody>
+                      </table>
                     </div>
                   </div>
-                  <div class="java-field">
-                    <label class="java-label">Silme / Düzenleme / PDF / Excel Çıktı Şifresi</label>
-                    <div style="display: flex; gap: 8px;">
-                      <input type="text" id="action-pin-setting" class="java-input" placeholder="394393" />
-                      <button type="button" class="j-btn j-btn-amber" onclick="saveActionPin()"><i class="fa-solid fa-lock"></i> Şifreyi Güncelle</button>
+
+                  <div class="admin-card">
+                    <h2><i class="fa-solid fa-phone-volume"></i> Acil Durum Telefonları Yönetimi</h2>
+                    <input type="hidden" id="edit-emergency-index" value="" />
+                    <div class="java-form-grid" style="margin-bottom: 12px;">
+                      <div class="java-field"><label class="java-label">Birim / Hat Adı</label><input type="text" id="em-label-input" class="java-input" placeholder="Örn: AOSB İHBAR HATTI" /></div>
+                      <div class="java-field"><label class="java-label">Telefon Numarası</label><input type="text" id="em-phone-input" class="java-input" placeholder="0322 394 39 46" /></div>
+                      <div class="java-field"><label class="java-label">İkon (Emoji)</label><input type="text" id="em-icon-input" class="java-input" placeholder="🚨" /></div>
+                      <div class="java-field">
+                        <label class="java-label">Renk Sınıfı</label>
+                        <select id="em-color-input" class="java-select">
+                          <option value="btn-ihbar">Kırmızı (İhbar)</option>
+                          <option value="btn-itfaiye">Amber (İtfaiye)</option>
+                          <option value="btn-elektrik">Mavi (Elektrik)</option>
+                          <option value="btn-dogalgaz">Yeşil (Doğalgaz)</option>
+                          <option value="btn-aksa">Turuncu (AKSA)</option>
+                          <option value="btn-afad">Koyu Turuncu (AFAD)</option>
+                          <option value="btn-jandarma">Lacivert (Jandarma)</option>
+                          <option value="btn-otoyol">Çivit (Otoyol)</option>
+                          <option value="btn-osgb">Teal (OSGB)</option>
+                          <option value="btn-altyapi">Camgöbeği (Altyapı)</option>
+                          <option value="btn-kepce">Gri (Kepçe)</option>
+                          <option value="btn-fatih">Mor (Birim)</option>
+                          <option value="btn-Mrtortc">Koyu Gri (Amir)</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="btn-row-java">
+                      <button type="button" class="j-btn j-btn-green" onclick="saveEmergencyPhone()"><i class="fa-solid fa-plus"></i> Numara Kaydet</button>
+                      <button type="button" class="j-btn j-btn-light" onclick="resetEmergencyForm()">Temizle</button>
+                    </div>
+                    <div class="data-table-wrap" style="margin-top: 12px;">
+                      <table class="records-table">
+                        <thead><tr><th>#</th><th>Hat</th><th>Numara</th><th>Renk</th><th>İşlemler</th></tr></thead>
+                        <tbody id="admin-emergency-tbody"></tbody>
+                      </table>
                     </div>
                   </div>
                 </div>
-                <p id="settings-saved-msg" style="color: #16a34a; font-size: 12.5px; font-weight: 800; display: none; margin-top: 10px;"><i class="fa-solid fa-circle-check"></i> Ayarlar Google Sheet ile senkronize edildi!</p>
+
+                <div class="admin-card">
+                  <h2><i class="fa-solid fa-folder-plus"></i> Sol Menü Sekme & Link Yönetimi (Site İçi Görünüm)</h2>
+                  <form id="customTabForm" onsubmit="saveCustomTab(event)">
+                    <input type="hidden" id="edit-custom-tab-id" value="" />
+                    <div class="java-form-grid">
+                      <div class="java-field"><label class="java-label">Sekme Adı</label><input type="text" id="custom-tab-title" class="java-input" placeholder="Örn: Vardiya Çizelgesi / BYKHY Rehberi" required /></div>
+                      <div class="java-field"><label class="java-label">Sekme Linki (URL)</label><input type="url" id="custom-tab-url" class="java-input" placeholder="https://..." required /></div>
+                      <div class="java-field">
+                        <label class="java-label">İkon Seçimi</label>
+                        <select id="custom-tab-icon" class="java-select">
+                          <option value="fa-link">Bağlantı İkonu</option>
+                          <option value="fa-file-lines">Belge / Rapor</option>
+                          <option value="fa-calendar-days">Takvim / Vardiya</option>
+                          <option value="fa-map-location-dot">Harita / Bölge</option>
+                          <option value="fa-shield-halved">Güvenlik / Mevzuat</option>
+                          <option value="fa-table">Tablo / Sheet</option>
+                        </select>
+                      </div>
+                      <div class="java-field">
+                        <label class="java-label">Sekme Durumu</label>
+                        <select id="custom-tab-status" class="java-select">
+                          <option value="AKTIF">AKTIF</option>
+                          <option value="PASIF">PASIF</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="btn-row-java">
+                      <button type="submit" class="j-btn j-btn-red" id="customTabSubmitBtn"><i class="fa-solid fa-plus"></i> Sekme Ekle</button>
+                      <button type="button" class="j-btn j-btn-light" id="customTabCancelBtn" style="display:none;" onclick="cancelCustomTabEdit()">Vazgeç</button>
+                    </div>
+                  </form>
+                  <div class="data-table-wrap" style="margin-top: 14px;">
+                    <table class="records-table">
+                      <thead><tr><th>#</th><th>Sekme Adı</th><th>Atanan Link</th><th>Durum</th><th>Eklenme</th><th>İşlemler</th></tr></thead>
+                      <tbody id="admin-custom-tabs-tbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="admin-card">
+                  <h2><i class="fa-solid fa-book-open"></i> Site Tanımları Rehberi & Google Sheet (<code>tanimlar</code>) Senkronu</h2>
+                  <details style="margin-bottom: 12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:10px 14px;">
+                    <summary style="font-size:12.5px; font-weight:800; color:#0f172a; cursor:pointer;">Sekme Bazlı <code>tanimlar</code> Anahtar Rehberini Göster</summary>
+                    <div class="data-table-wrap" style="margin-top: 10px;">
+                      <table class="records-table">
+                        <thead><tr><th>Sekme</th><th><code>tanimlar</code> Anahtarı / Alanı</th><th>Açıklama</th></tr></thead>
+                        <tbody>
+                          <tr><td><strong>EKİPMANLAR</strong></td><td><code>dolaplar</code></td><td>KUPA İÇİ, SOL ÖN ... ARAÇ ÜSTÜ dolap listesi</td></tr>
+                          <tr><td><strong>ACİL DURUM TELEFONLARI</strong></td><td><code>acil_telefonlar</code></td><td>Birim adı, numara, emoji ve renk sınıfı</td></tr>
+                          <tr><td><strong>HİDRANT</strong></td><td><code>hidrant_bolgeler</code>, <code>hidrant_durumlar</code>, <code>hidrant_basinc</code>, <code>hidrant_markalar</code></td><td>Bölge, durum, basınç ve marka seçenekleri</td></tr>
+                          <tr><td><strong>YSC</strong></td><td><code>ysc_birimler</code>, <code>ysc_turler</code>, <code>ysc_kg</code></td><td>Birim, tüp türü ve kg seçenekleri</td></tr>
+                          <tr><td><strong>GÜNLÜK LOG</strong></td><td><code>olay_turleri</code></td><td>Vukuat / olay türü listesi</td></tr>
+                          <tr><td><strong>EĞİTİMLER</strong></td><td><code>egitim_durumlari</code>, <code>egitim_max_dk</code></td><td>Eğitim durumları ve süre sınırı (varsayılan 45)</td></tr>
+                          <tr><td><strong>GENEL / VARDİYA</strong></td><td><code>vardiya_sifreleri</code>, <code>amir_telefon</code>, <code>site_baslik</code></td><td>A/B/C/D işlem PIN'leri, direkt arama hattı ve başlık</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </details>
+                  <div class="java-form-grid">
+                    <div class="java-field"><label class="java-label">Tanım Anahtarı (Sheet: tanimlar)</label><input type="text" id="def-key-input" class="java-input" placeholder="Örn: olay_turleri" /></div>
+                    <div class="java-field"><label class="java-label">Değer (Virgülle veya JSON)</label><input type="text" id="def-val-input" class="java-input" placeholder="Örn: YANGIN, TATBİKAT, DİĞER" /></div>
+                  </div>
+                  <div class="btn-row-java">
+                    <button type="button" class="j-btn j-btn-dark" onclick="saveDefinitionEntry()"><i class="fa-solid fa-cloud-arrow-up"></i> Tanımı Sheet'e Kaydet</button>
+                  </div>
+                  <div class="data-table-wrap" style="margin-top: 12px;">
+                    <table class="records-table">
+                      <thead><tr><th>Anahtar</th><th>Değer</th><th>İşlem</th></tr></thead>
+                      <tbody id="admin-definitions-tbody"></tbody>
+                    </table>
+                  </div>
+                </div>
               </div>
 
-              <div class="admin-card">
-                <h2><i class="fa-solid fa-users-gear"></i> Personel Özlük Bilgileri & Sekme Görme Yetkileri (A / B / C / D)</h2>
-                <div class="java-form-grid" style="margin-bottom: 12px;">
-                  <div class="java-field"><label class="java-label">TC KİMLİK NO (11 Hane)</label><input type="text" id="new-pers-tc" class="java-input" maxlength="11" inputmode="numeric" placeholder="11 haneli T.C. Kimlik No" /></div>
-                  <div class="java-field"><label class="java-label">ADI SOYADI</label><input type="text" id="new-pers-name" class="java-input" placeholder="Örn: Ahmet YILMAZ" /></div>
-                  <div class="java-field">
-                    <label class="java-label">VARDİYA</label>
-                    <select id="new-pers-shift" class="java-select">
-                      <option value="A">A VARDİYASI</option>
-                      <option value="B">B VARDİYASI</option>
-                      <option value="C">C VARDİYASI</option>
-                      <option value="D">D VARDİYASI</option>
+              <div class="admin-tab-panel" id="admin-tab-roster">
+                <div class="admin-card">
+                  <h2><i class="fa-solid fa-users-gear"></i> Personel Özlük Bilgileri & Sekme Görme Yetkileri (A / B / C / D)</h2>
+                  <details style="margin-bottom: 14px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:12px 14px;">
+                    <summary style="font-size:13px; font-weight:800; color:#0f172a; cursor:pointer;"><i class="fa-solid fa-user-plus" style="color:var(--fire-red);"></i> Yeni Personel Ekleme Formunu Aç / Kapat</summary>
+                    <div class="java-form-grid" style="margin-top: 12px; margin-bottom: 12px;">
+                      <div class="java-field"><label class="java-label">TC KİMLİK NO (11 Hane)</label><input type="text" id="new-pers-tc" class="java-input" maxlength="11" inputmode="numeric" placeholder="11 haneli T.C. Kimlik No" /></div>
+                      <div class="java-field"><label class="java-label">ADI SOYADI</label><input type="text" id="new-pers-name" class="java-input" placeholder="Örn: Ahmet YILMAZ" /></div>
+                      <div class="java-field">
+                        <label class="java-label">VARDİYA</label>
+                        <select id="new-pers-shift" class="java-select">
+                          <option value="A">A VARDİYASI</option>
+                          <option value="B">B VARDİYASI</option>
+                          <option value="C">C VARDİYASI</option>
+                          <option value="D">D VARDİYASI</option>
+                        </select>
+                      </div>
+                      <div class="java-field"><label class="java-label">TELEFONU</label><input type="text" id="new-pers-tel" class="java-input" placeholder="05XX XXX XX XX" /></div>
+                      <div class="java-field"><label class="java-label">KAN GRUBU</label><input type="text" id="new-pers-kan" class="java-input" placeholder="Örn: A Rh+, 0 Rh-" /></div>
+                      <div class="java-field span-2"><label class="java-label">ADRESİ</label><input type="text" id="new-pers-adres" class="java-input" placeholder="Açık ikamet adresi..." /></div>
+                      <div class="java-field"><label class="java-label">YAKINI AD SOYAD</label><input type="text" id="new-pers-yakini-ad" class="java-input" placeholder="Yakını adı soyadı" /></div>
+                      <div class="java-field"><label class="java-label">YAKINI TELEFON</label><input type="text" id="new-pers-yakini-tel" class="java-input" placeholder="Yakını telefonu" /></div>
+                      <div class="java-field"><label class="java-label">NOMEX BEDEN ÖLÇÜSÜ</label><input type="text" id="new-pers-nomex" class="java-input" placeholder="Örn: 50 / L" /></div>
+                      <div class="java-field"><label class="java-label">NOMEX BOT NUMARASI</label><input type="text" id="new-pers-bot" class="java-input" placeholder="Örn: 43" /></div>
+                      <div class="java-field"><label class="java-label">AYAKKABI NUMARASI</label><input type="text" id="new-pers-ayakkabi" class="java-input" placeholder="Örn: 42" /></div>
+                      <div class="java-field"><label class="java-label">EHLİYET</label><input type="text" id="new-pers-ehliyet" class="java-input" placeholder="Örn: B, C, CE" /></div>
+                      <div class="java-field"><label class="java-label">PANTOLON BEDENİ</label><input type="text" id="new-pers-pantolon" class="java-input" placeholder="Pantolon bedeni" /></div>
+                      <div class="java-field"><label class="java-label">MONT BEDENİ</label><input type="text" id="new-pers-mont" class="java-input" placeholder="Mont bedeni" /></div>
+                      <div class="java-field"><label class="java-label">TİŞÖRT BEDENİ</label><input type="text" id="new-pers-tisort" class="java-input" placeholder="Tişört bedeni" /></div>
+                      <div class="java-field"><label class="java-label">İLK YARDIMCI KART GEÇERLLİLİK TARİHİ</label><input type="text" id="new-pers-ilkyardim" class="java-input" placeholder="GG.AA.YYYY" /></div>
+                      <div class="java-field"><label class="java-label">GÖREVİ</label><input type="text" id="new-pers-role" class="java-input" placeholder="İtfaiye Eri / Şoför / Vardiya Amiri" /></div>
+                      <div class="java-field"><label class="java-label">EN SON MEZUN OLDUĞU OKUL</label><input type="text" id="new-pers-okul" class="java-input" placeholder="Mezun olduğu okul" /></div>
+                      <div class="java-field"><label class="java-label">DURUMU</label><select id="new-pers-status" class="java-select"><option value="AKTIF">AKTIF</option><option value="PASIF">PASIF</option></select></div>
+                      <div class="java-field"><label class="java-label">SİTEDE GÖRÜNÜRLÜK</label><select id="new-pers-hidden" class="java-select"><option value="0">Normal (Kendi Vardiyasında Görünsün)</option><option value="1">Gizli (Sadece Admin'de Kalsın)</option></select></div>
+                      <div class="java-field span-2"><label class="java-label">AÇIKLAMA</label><textarea id="new-pers-aciklama" class="java-textarea" placeholder="Ek özlük notları..."></textarea></div>
+                      <div class="java-field span-2"><label class="java-label">Görebileceği Sekmeler (Seçim Yapınız)</label><div id="new-pers-tabs" class="checkbox-grid"></div></div>
+                    </div>
+                    <button type="button" class="j-btn j-btn-red" onclick="addNewPersonnel()"><i class="fa-solid fa-user-plus"></i> Personel Ekle</button>
+                  </details>
+
+                  <div class="admin-inline-filter">
+                    <input type="text" id="admin-pers-search" class="java-input" placeholder="Ad soyad, T.C. veya görev ile ara..." oninput="renderAdminPersonnelTable()" />
+                    <select id="admin-pers-shift-filter" class="java-select" onchange="renderAdminPersonnelTable()">
+                      <option value="">Tüm Vardiyalar</option>
+                      <option value="A">A Vardiyası</option>
+                      <option value="B">B Vardiyası</option>
+                      <option value="C">C Vardiyası</option>
+                      <option value="D">D Vardiyası</option>
                     </select>
+                    <button type="button" class="j-btn j-btn-light" onclick="document.getElementById('admin-pers-search').value='';document.getElementById('admin-pers-shift-filter').value='';renderAdminPersonnelTable();">Sıfırla</button>
                   </div>
-                  <div class="java-field"><label class="java-label">TELEFONU</label><input type="text" id="new-pers-tel" class="java-input" placeholder="05XX XXX XX XX" /></div>
-                  <div class="java-field"><label class="java-label">KAN GRUBU</label><input type="text" id="new-pers-kan" class="java-input" placeholder="Örn: A Rh+, 0 Rh-" /></div>
-                  <div class="java-field span-2"><label class="java-label">ADRESİ</label><input type="text" id="new-pers-adres" class="java-input" placeholder="Açık ikamet adresi..." /></div>
-                  <div class="java-field"><label class="java-label">YAKINI AD SOYAD</label><input type="text" id="new-pers-yakini-ad" class="java-input" placeholder="Yakını adı soyadı" /></div>
-                  <div class="java-field"><label class="java-label">YAKINI TELEFON</label><input type="text" id="new-pers-yakini-tel" class="java-input" placeholder="Yakını telefonu" /></div>
-                  <div class="java-field"><label class="java-label">NOMEX BEDEN ÖLÇÜSÜ</label><input type="text" id="new-pers-nomex" class="java-input" placeholder="Örn: 50 / L" /></div>
-                  <div class="java-field"><label class="java-label">NOMEX BOT NUMARASI</label><input type="text" id="new-pers-bot" class="java-input" placeholder="Örn: 43" /></div>
-                  <div class="java-field"><label class="java-label">AYAKKABI NUMARASI</label><input type="text" id="new-pers-ayakkabi" class="java-input" placeholder="Örn: 42" /></div>
-                  <div class="java-field"><label class="java-label">EHLİYET</label><input type="text" id="new-pers-ehliyet" class="java-input" placeholder="Örn: B, C, CE" /></div>
-                  <div class="java-field"><label class="java-label">PANTOLON BEDENİ</label><input type="text" id="new-pers-pantolon" class="java-input" placeholder="Pantolon bedeni" /></div>
-                  <div class="java-field"><label class="java-label">MONT BEDENİ</label><input type="text" id="new-pers-mont" class="java-input" placeholder="Mont bedeni" /></div>
-                  <div class="java-field"><label class="java-label">TİŞÖRT BEDENİ</label><input type="text" id="new-pers-tisort" class="java-input" placeholder="Tişört bedeni" /></div>
-                  <div class="java-field"><label class="java-label">İLK YARDIMCI KART GEÇERLLİLİK TARİHİ</label><input type="text" id="new-pers-ilkyardim" class="java-input" placeholder="GG.AA.YYYY" /></div>
-                  <div class="java-field"><label class="java-label">GÖREVİ</label><input type="text" id="new-pers-role" class="java-input" placeholder="İtfaiye Eri / Şoför / Vardiya Amiri" /></div>
-                  <div class="java-field"><label class="java-label">EN SON MEZUN OLDUĞU OKUL</label><input type="text" id="new-pers-okul" class="java-input" placeholder="Mezun olduğu okul" /></div>
-                  <div class="java-field"><label class="java-label">DURUMU</label><select id="new-pers-status" class="java-select"><option value="AKTIF">AKTIF</option><option value="PASIF">PASIF</option></select></div>
-                  <div class="java-field"><label class="java-label">SİTEDE GÖRÜNÜRLÜK</label><select id="new-pers-hidden" class="java-select"><option value="0">Normal (Kendi Vardiyasında Görünsün)</option><option value="1">Gizli (Sadece Admin'de Kalsın)</option></select></div>
-                  <div class="java-field span-2"><label class="java-label">AÇIKLAMA</label><textarea id="new-pers-aciklama" class="java-textarea" placeholder="Ek özlük notları..."></textarea></div>
-                  <div class="java-field span-2"><label class="java-label">Görebileceği Sekmeler (Seçim Yapınız)</label><div id="new-pers-tabs" class="checkbox-grid"></div></div>
+
+                  <div class="data-table-wrap">
+                    <table class="records-table">
+                      <thead><tr><th>#</th><th>VARDİYA</th><th>TC KİMLİK NO</th><th>ADI SOYADI</th><th>GÖREVİ</th><th>TELEFONU</th><th>KAN GRUBU</th><th>AYAKKABI / EHLİYET</th><th>NOMEX / BOT</th><th>İLK YARDIM KART</th><th>DURUM</th><th>İŞLEMLER</th></tr></thead>
+                      <tbody id="admin-personnel-tbody"></tbody>
+                    </table>
+                  </div>
                 </div>
-                <button type="button" class="j-btn j-btn-red" onclick="addNewPersonnel()"><i class="fa-solid fa-user-plus"></i> Personel Ekle</button>
-                <div class="data-table-wrap" style="margin-top: 14px;">
-                  <table class="records-table">
-                    <thead><tr><th>#</th><th>VARDİYA</th><th>TC KİMLİK NO</th><th>ADI SOYADI</th><th>GÖREVİ</th><th>TELEFONU</th><th>KAN GRUBU</th><th>AYAKKABI / EHLİYET</th><th>NOMEX / BOT</th><th>İLK YARDIM KART</th><th>DURUM</th><th>İŞLEMLER</th></tr></thead>
-                    <tbody id="admin-personnel-tbody"></tbody>
-                  </table>
+
+                <div class="admin-card">
+                  <h2><i class="fa-solid fa-truck"></i> Araç Plakaları Yönetimi (Tüm Sitede Görünür)</h2>
+                  <div class="java-form-grid" style="margin-bottom: 12px;">
+                    <div class="java-field"><label class="java-label">Yeni Araç Plakası</label><input type="text" id="new-vehicle-plate" class="java-input" placeholder="Örn: 01ABC123" oninput="this.value=this.value.toUpperCase()" /></div>
+                    <div class="java-field"><label class="java-label">Araç Türü / Birim</label><input type="text" id="new-vehicle-model" class="java-input" placeholder="Örn: Arazöz / Merdivenli / Destek" /></div>
+                  </div>
+                  <button type="button" class="j-btn j-btn-blue" onclick="addNewVehicle()"><i class="fa-solid fa-plus-circle"></i> Araç Plakası Ekle</button>
+                  <div class="data-table-wrap" style="margin-top: 14px;">
+                    <table class="records-table">
+                      <thead><tr><th>#</th><th>Araç Plakası</th><th>Açıklama / Birim</th><th>Durum</th><th>Eklenme</th><th>İşlemler</th></tr></thead>
+                      <tbody id="admin-vehicles-tbody"></tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
 
-              <div class="admin-card">
-                <h2><i class="fa-solid fa-truck"></i> Araç Plakaları Yönetimi (Tüm Sitede Görünür)</h2>
-                <div class="java-form-grid" style="margin-bottom: 12px;">
-                  <div class="java-field"><label class="java-label">Yeni Araç Plakası</label><input type="text" id="new-vehicle-plate" class="java-input" placeholder="Örn: 01ABC123" oninput="this.value=this.value.toUpperCase()" /></div>
-                  <div class="java-field"><label class="java-label">Araç Türü / Birim</label><input type="text" id="new-vehicle-model" class="java-input" placeholder="Örn: Arazöz / Merdivenli / Destek" /></div>
-                </div>
-                <button type="button" class="j-btn j-btn-blue" onclick="addNewVehicle()"><i class="fa-solid fa-plus-circle"></i> Araç Plakası Ekle</button>
-                <div class="data-table-wrap" style="margin-top: 14px;">
-                  <table class="records-table">
-                    <thead><tr><th>#</th><th>Araç Plakası</th><th>Açıklama / Birim</th><th>Durum</th><th>Eklenme</th><th>İşlemler</th></tr></thead>
-                    <tbody id="admin-vehicles-tbody"></tbody>
-                  </table>
-                </div>
-              </div>
-
-              <div class="admin-card">
-                <h2><i class="fa-solid fa-bullhorn"></i> Duyuru & Görsel Yayınla (15 Sn Üst Bildirim)</h2>
-                <input type="hidden" id="edit-ann-id" value="" />
-                <div class="java-form-grid">
-                  <div class="java-field"><label class="java-label">Hedef Vardiya</label><select id="ann-shift-input" class="java-select"><option value="TÜMÜ">TÜM VARDİYALAR (A/B/C/D)</option><option value="A">A VARDİYASI</option><option value="B">B VARDİYASI</option><option value="C">C VARDİYASI</option><option value="D">D VARDİYASI</option></select></div>
-                  <div class="java-field"><label class="java-label">Duyuru Başlığı</label><input type="text" id="ann-title-input" class="java-input" placeholder="Duyuru başlığı..." /></div>
-                  <div class="java-field span-2"><label class="java-label">Duyuru Metni</label><textarea id="ann-content-input" class="java-textarea" placeholder="Duyuru detayı..."></textarea></div>
-                  <div class="java-field span-2">
-                    <label class="java-label">Görsel Ekle (İsteğe Bağlı)</label>
-                    <input type="file" id="ann-image-input" accept="image/*" style="display: none;" onchange="handleAnnouncementImageSelect(event)" />
-                    <button type="button" class="j-btn j-btn-light" onclick="document.getElementById('ann-image-input').click()"><i class="fa-solid fa-image"></i> Resim Seç</button>
-                    <div id="ann-image-preview-box" style="display: none; margin-top: 8px;">
-                      <img id="ann-image-preview" src="" alt="Önizleme" style="max-width: 240px; border-radius: 10px; border: 1px solid #cbd5e1;" />
-                      <button type="button" class="j-btn j-btn-red j-btn-sm" onclick="clearAnnouncementImage()">Kaldır</button>
+              <div class="admin-tab-panel" id="admin-tab-comms">
+                <div class="admin-card">
+                  <h2><i class="fa-solid fa-bullhorn"></i> Duyuru & Görsel Yayınla (15 Sn Üst Bildirim)</h2>
+                  <input type="hidden" id="edit-ann-id" value="" />
+                  <div class="java-form-grid">
+                    <div class="java-field"><label class="java-label">Hedef Vardiya</label><select id="ann-shift-input" class="java-select"><option value="TÜMÜ">TÜM VARDİYALAR (A/B/C/D)</option><option value="A">A VARDİYASI</option><option value="B">B VARDİYASI</option><option value="C">C VARDİYASI</option><option value="D">D VARDİYASI</option></select></div>
+                    <div class="java-field"><label class="java-label">Duyuru Başlığı</label><input type="text" id="ann-title-input" class="java-input" placeholder="Duyuru başlığı..." /></div>
+                    <div class="java-field span-2"><label class="java-label">Duyuru Metni</label><textarea id="ann-content-input" class="java-textarea" placeholder="Duyuru detayı..."></textarea></div>
+                    <div class="java-field span-2">
+                      <label class="java-label">Görsel Ekle (İsteğe Bağlı)</label>
+                      <input type="file" id="ann-image-input" accept="image/*" style="display: none;" onchange="handleAnnouncementImageSelect(event)" />
+                      <button type="button" class="j-btn j-btn-light" onclick="document.getElementById('ann-image-input').click()"><i class="fa-solid fa-image"></i> Resim Seç</button>
+                      <div id="ann-image-preview-box" style="display: none; margin-top: 8px;">
+                        <img id="ann-image-preview" src="" alt="Önizleme" style="max-width: 240px; border-radius: 10px; border: 1px solid #cbd5e1;" />
+                        <button type="button" class="j-btn j-btn-red j-btn-sm" onclick="clearAnnouncementImage()">Kaldır</button>
+                      </div>
                     </div>
                   </div>
+                  <div class="btn-row-java">
+                    <button type="button" class="j-btn j-btn-red" id="publish-ann-btn" onclick="publishAnnouncement()"><i class="fa-solid fa-paper-plane"></i> Duyuruyu Yayınla</button>
+                    <button type="button" class="j-btn j-btn-light" id="cancel-ann-edit-btn" style="display: none;" onclick="cancelAnnouncementEdit()">Vazgeç</button>
+                  </div>
+                  <div class="data-table-wrap" style="margin-top: 14px;">
+                    <table class="records-table">
+                      <thead><tr><th>#</th><th>Vardiya</th><th>Başlık</th><th>İçerik</th><th>Görsel</th><th>Tarih / Saat</th><th>İşlem</th></tr></thead>
+                      <tbody id="admin-announcements-tbody"></tbody>
+                    </table>
+                  </div>
                 </div>
-                <div class="btn-row-java">
-                  <button type="button" class="j-btn j-btn-red" id="publish-ann-btn" onclick="publishAnnouncement()"><i class="fa-solid fa-paper-plane"></i> Duyuruyu Yayınla</button>
-                  <button type="button" class="j-btn j-btn-light" id="cancel-ann-edit-btn" style="display: none;" onclick="cancelAnnouncementEdit()">Vazgeç</button>
-                </div>
-                <div class="data-table-wrap" style="margin-top: 14px;">
-                  <table class="records-table">
-                    <thead><tr><th>#</th><th>Vardiya</th><th>Başlık</th><th>İçerik</th><th>Görsel</th><th>Tarih / Saat</th><th>İşlem</th></tr></thead>
-                    <tbody id="admin-announcements-tbody"></tbody>
-                  </table>
-                </div>
-              </div>
 
-              <div class="admin-card">
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--border-light); padding-bottom: 10px; margin-bottom: 12px;">
-                  <h2 style="border: none; margin: 0; padding: 0;"><i class="fa-solid fa-clock-rotate-left"></i> Giriş Kayıtları (Giris_Loglari)</h2>
-                  <button type="button" class="j-btn j-btn-red j-btn-sm" onclick="clearLoginLogs()"><i class="fa-solid fa-trash"></i> Kayıtları Temizle</button>
-                </div>
-                <div class="data-table-wrap">
-                  <table class="records-table">
-                    <thead><tr><th>#</th><th>Vardiya</th><th>T.C.</th><th>Ad Soyad</th><th>Tarih</th><th>Saat</th><th>Sonuç</th><th>Cihaz</th></tr></thead>
-                    <tbody id="login-logs-tbody"></tbody>
-                  </table>
+                <div class="admin-card">
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--border-light); padding-bottom: 10px; margin-bottom: 12px;">
+                    <h2 style="border: none; margin: 0; padding: 0;"><i class="fa-solid fa-clock-rotate-left"></i> Giriş Kayıtları (Giris_Loglari)</h2>
+                    <button type="button" class="j-btn j-btn-red j-btn-sm" onclick="clearLoginLogs()"><i class="fa-solid fa-trash"></i> Kayıtları Temizle</button>
+                  </div>
+                  <div class="data-table-wrap">
+                    <table class="records-table">
+                      <thead><tr><th>#</th><th>Vardiya</th><th>T.C.</th><th>Ad Soyad</th><th>Tarih</th><th>Saat</th><th>Sonuç</th><th>Cihaz</th></tr></thead>
+                      <tbody id="login-logs-tbody"></tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1226,14 +1390,31 @@
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwAfNEbk2KYnHdX61dqaIyDum88cRww5ZuufHdEBIXCvuGA0HfLw9nOkYuTvEIa0j8nhw/exec";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwdASaASHG4PgHkONZsXQVpcqaLSlMKT1L62Jr8q_qSj0IguAhRupMWYDYEuJFCzLVl/exec";
     const GUEST_PORTAL_URL = "https://personelegitmeni-coder.github.io/misafir/";
     const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
     const SHIFTS = ["A", "B", "C", "D"];
 
-    const ADMIN_TC = "12544424006";
-    const ADMIN_PASS = "394397";
-    const ADMIN_EMAIL = "personelegitmeni@gmail.com";
+    const DEFAULT_CABINETS = [
+      "KUPA İÇİ", "SOL ÖN", "SOL ORTA", "SOL ALT", "SOL ARKA",
+      "POMPA KISMI", "SAĞ ARKA", "SAĞ ALT", "SAĞ ORTA", "SAĞ ÖN", "ARAÇ ÜSTÜ"
+    ];
+
+    const DEFAULT_EMERGENCY_PHONES = [
+      { label: "AOSB İHBAR HATTI: 0322 394 39 46", phone: "03223943946", icon: "🚨", color: "btn-ihbar" },
+      { label: "İTFAİYE VARDİYA TEL: 0552 981 63 99", phone: "05529816399", icon: "👨‍🚒", color: "btn-itfaiye" },
+      { label: "ELEKTRİK VARDİYA TEL: 0533 418 14 02", phone: "05334181402", icon: "⚡", color: "btn-elektrik" },
+      { label: "DOĞALGAZ VARDİYA TEL: 0501 745 11 69", phone: "05017451169", icon: "🔥", color: "btn-dogalgaz" },
+      { label: "AKSA DOĞALGAZ: 0322 394 48 28", phone: "03223944828", icon: "🔥", color: "btn-aksa" },
+      { label: "AFAD: 0322 394 36 74", phone: "03223943674", icon: "🟧", color: "btn-afad" },
+      { label: "Suluca Jandarma Karakolu: 0322 355 31 60", phone: "03223553160", icon: "🚓", color: "btn-jandarma" },
+      { label: "AOSB Otoyol Jandarma: 0322 323 29 22", phone: "03223232922", icon: "🚔", color: "btn-otoyol" },
+      { label: "Çukurova OSGB: 0322 550 05 55", phone: "03225500555", icon: "🦺", color: "btn-osgb" },
+      { label: "AOSB ALT YAPI BİRİMİ ABDULLAH S.: 0530 475 90 41", phone: "05304759041", icon: "🛠️", color: "btn-altyapi" },
+      { label: "AOSB KEPÇE RAMAZAN K.: 0530 487 14 33", phone: "05304871433", icon: "🚜", color: "btn-kepce" },
+      { label: "AOSB FATİH B.: 0552 776 58 84", phone: "05527765884", icon: "👤", color: "btn-fatih" },
+      { label: "Murat Amir: 0532 394 39 46", phone: "05323943946", icon: "👨‍🚒", color: "btn-Mrtortc" }
+    ];
 
     const PERSONNEL_PROFILE_COLUMNS = [
       "TC KİMLİK NO", "ADI SOYADI", "VARDİYA", "TELEFONU", "KAN GRUBU", "ADRESİ",
@@ -1263,7 +1444,21 @@
 
     let activeShift = "A";
     let state = {
-      settings: { lockEnabled: false, lockStatus: "PASIF", sharedPassword: "12345", actionPin: "394393", adminTc: ADMIN_TC, adminPass: ADMIN_PASS, adminEmail: ADMIN_EMAIL },
+      settings: {
+        lockEnabled: false,
+        lockStatus: "PASIF",
+        sharedPassword: "",
+        adminTc: "",
+        adminPass: "",
+        adminName: "Murat ORTAÇ - Vardiya Amiri",
+        adminPhone: "05323943946",
+        adminEmail: "personelegitmeni@gmail.com",
+        shiftPins: { A: "394393", B: "394394", C: "394395", D: "394396" },
+        cabinets: DEFAULT_CABINETS.slice(),
+        emergencyPhones: DEFAULT_EMERGENCY_PHONES.slice(),
+        maxTrainingMinutes: 45
+      },
+      definitions: {},
       personnel: [],
       customTabs: [],
       vehicles: [],
@@ -1274,10 +1469,12 @@
 
     let currentSessionUser = { tc: "", name: "Misafir", shift: "A", role: "USER", allowedTabs: ["ALL"] };
     let isAdminAuthenticated = false;
+    let activeAdminTab = "security";
     let activeModuleKey = null;
     let activeCustomTabObj = null;
     let editingRecordRowIndex = null;
     let pendingPinCallback = null;
+    let pendingPinTargetShift = null;
     let selectedAnnouncementImageBase64 = "";
     let bannerCountdownInterval = null;
     let navigationHistory = [{ type: "tab", key: "ANA EKRAN" }];
@@ -1291,8 +1488,11 @@
     let hydrantMarkersByRow = {};
     let activeHydrantStatusFilter = "ALL";
     let userCurrentCoords = null;
+    let editingCabinetIndex = null;
 
-    function isAdminUser() { return isAdminAuthenticated || currentSessionUser.role === "ADMIN" || currentSessionUser.tc === ADMIN_TC; }
+    function isAdminUser() {
+      return isAdminAuthenticated || currentSessionUser.role === "ADMIN" || (state.settings.adminTc && currentSessionUser.tc === state.settings.adminTc);
+    }
     function normalizeShift(val) { const s = String(val || "A").toUpperCase().replace("VARDİYASI", "").replace("VARDİYA", "").trim(); return SHIFTS.includes(s) ? s : "A"; }
     function normalizeShiftOrAll(val) {
       const s = String(val || "TÜMÜ").toUpperCase().replace("VARDİYASI", "").replace("VARDİYA", "").trim();
@@ -1307,6 +1507,19 @@
       text.innerText = `Hoş geldiniz, ${name} (${isAdmin ? "ADMIN • TÜM VARDİYALAR" : shift + " Vardiyası"})`;
       toast.classList.add("show");
       setTimeout(() => toast.classList.remove("show"), 4500);
+    }
+
+    function applyPhoneAndCommanderUI() {
+      const phoneRaw = String(state.settings.adminPhone || "05323943946").replace(/\D/g, "") || "05323943946";
+      const formatted = phoneRaw.replace(/(\d{4})(\d{3})(\d{2})(\d{2})/, "$1 $2 $3 $4");
+      const sidebarCall = document.getElementById("sidebar-amir-call-link");
+      const homeCall = document.getElementById("home-amir-call-link");
+      const homeSub = document.getElementById("home-amir-call-sub");
+      const cmdName = document.getElementById("hero-commander-name");
+      if (sidebarCall) sidebarCall.href = `tel:${phoneRaw}`;
+      if (homeCall) homeCall.href = `tel:${phoneRaw}`;
+      if (homeSub) homeSub.innerText = `${formatted} • Vardiya Amiri`;
+      if (cmdName) cmdName.innerText = (state.settings.adminName || "Murat ORTAÇ").split("-")[0].trim();
     }
 
     function applyShiftUI() {
@@ -1330,6 +1543,7 @@
         if (currentSessionUser.tc || (displayName && displayName !== "Misafir")) { pillName.innerText = `${displayName} (${activeShift})`; pill.style.display = "inline-flex"; }
         else { pill.style.display = "none"; }
       }
+      applyPhoneAndCommanderUI();
     }
 
     function changeActiveShift(newShift) {
@@ -1365,6 +1579,70 @@
     function normalizeTrCompare(str) { return String(str || "").replace(/İ/g, "i").replace(/I/g, "ı").replace(/Ş/g, "ş").replace(/Ğ/g, "ğ").replace(/Ü/g, "ü").replace(/Ö/g, "ö").replace(/Ç/g, "ç").toLowerCase().trim().replace(/\s+/g, " "); }
     function isPersonHidden(p) { if (!p) return false; if (p.gizli === true || p.gizli === 1 || String(p.gizli || "").toUpperCase() === "GİZLİ" || String(p.gizli || "").toUpperCase() === "EVET") return true; return String(p.durum || "").toUpperCase() === "GİZLİ"; }
 
+    function parseDefinitionList(key, fallbackArr) {
+      const raw = state.definitions && state.definitions[key];
+      if (!raw) return fallbackArr;
+      if (Array.isArray(raw)) return raw.filter(Boolean);
+      const s = String(raw).trim();
+      if (s.startsWith("[")) {
+        try { const arr = JSON.parse(s); if (Array.isArray(arr)) return arr.filter(Boolean); } catch (e) {}
+      }
+      return s.split(",").map(x => x.trim()).filter(Boolean);
+    }
+
+    function applyDefinitionsToState() {
+      const defs = state.definitions || {};
+      const cabs = parseDefinitionList("dolaplar", null);
+      if (cabs && cabs.length) state.settings.cabinets = cabs;
+      if (defs.amir_telefon) state.settings.adminPhone = String(defs.amir_telefon).trim();
+      if (defs.egitim_max_dk) {
+        const n = parseInt(defs.egitim_max_dk, 10);
+        if (!isNaN(n) && n > 0) state.settings.maxTrainingMinutes = n;
+      }
+      if (defs.vardiya_sifreleri) {
+        try {
+          const parsed = typeof defs.vardiya_sifreleri === "string" ? JSON.parse(defs.vardiya_sifreleri) : defs.vardiya_sifreleri;
+          if (parsed && typeof parsed === "object") state.settings.shiftPins = Object.assign({}, state.settings.shiftPins, parsed);
+        } catch (e) {}
+      }
+      if (defs.acil_telefonlar) {
+        try {
+          const parsed = typeof defs.acil_telefonlar === "string" ? JSON.parse(defs.acil_telefonlar) : defs.acil_telefonlar;
+          if (Array.isArray(parsed) && parsed.length) state.settings.emergencyPhones = parsed;
+        } catch (e) {}
+      }
+      const bolgeler = parseDefinitionList("hidrant_bolgeler", null);
+      const durumlar = parseDefinitionList("hidrant_durumlar", null);
+      const basinc = parseDefinitionList("hidrant_basinc", null);
+      const markalar = parseDefinitionList("hidrant_markalar", null);
+      MODULE_CONFIGS.Hidrant.fields.forEach(f => {
+        if (f.id === "BÖLGE" && bolgeler) f.options = bolgeler;
+        if (f.id === "DURUM" && durumlar) f.options = durumlar;
+        if (f.id === "BASINC" && basinc) f.options = basinc;
+        if (f.id === "MARKA" && markalar) f.options = markalar;
+      });
+      const yscBir = parseDefinitionList("ysc_birimler", null);
+      const yscTur = parseDefinitionList("ysc_turler", null);
+      const yscKg = parseDefinitionList("ysc_kg", null);
+      MODULE_CONFIGS.YSC.fields.forEach(f => {
+        if (f.id === "BİRİM" && yscBir) f.options = yscBir;
+        if (f.id === "TÜR" && yscTur) f.options = yscTur;
+        if (f.id === "KG" && yscKg) f.options = yscKg;
+      });
+      const olaylar = parseDefinitionList("olay_turleri", null);
+      if (olaylar) {
+        const f = MODULE_CONFIGS.Gunluk_Log.fields.find(x => x.id === "OLAY TÜRÜ");
+        if (f) f.options = olaylar;
+      }
+      const egtDurum = parseDefinitionList("egitim_durumlari", null);
+      if (egtDurum) {
+        const f = MODULE_CONFIGS.Egitimler.fields.find(x => x.id === "DURUM");
+        if (f) f.options = egtDurum;
+      }
+      const ekpDolap = MODULE_CONFIGS.Ekipmanlar.fields.find(x => x.id === "DOLAP");
+      if (ekpDolap) ekpDolap.options = (state.settings.cabinets && state.settings.cabinets.length) ? state.settings.cabinets.slice() : DEFAULT_CABINETS.slice();
+    }
+
     function findRegisteredCompanyByName(queryName) {
       const q = normalizeTrCompare(queryName);
       if (!q) return null;
@@ -1390,6 +1668,30 @@
       if (companyName && normalizeTrCompare(placeInput.value) !== normalizeTrCompare(companyName)) lastMatchedCompanyName = companyName;
     }
 
+    function handleTrainingDurationInput(el) {
+      if (!el) return;
+      const maxMin = Number(state.settings.maxTrainingMinutes || 45);
+      let digits = String(el.value || "").replace(/\D/g, "");
+      if (!digits) { el.value = ""; return; }
+      let num = parseInt(digits, 10);
+      if (num > maxMin) {
+        num = maxMin;
+        alert(`Eğitim süresi en fazla ${maxMin} dakika olabilir.`);
+      }
+      el.value = String(num);
+    }
+
+    function handleTrainingDurationBlur(el) {
+      if (!el) return;
+      const maxMin = Number(state.settings.maxTrainingMinutes || 45);
+      const raw = String(el.value || "").trim();
+      if (!raw) return;
+      let num = parseInt(raw.replace(/\D/g, ""), 10);
+      if (isNaN(num) || num < 1) num = 1;
+      if (num > maxMin) num = maxMin;
+      el.value = `${num} dk`;
+    }
+
     function parseLatLng(konumStr) {
       if (!konumStr) return null;
       const matches = String(konumStr).trim().match(/-?\d+(?:[.,]\d+)?/g);
@@ -1401,12 +1703,12 @@
     function calculateDistanceKm(lat1, lon1, lat2, lon2) { const R = 6371, toRad = d => d * Math.PI / 180, dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1), a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2; return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)); }
     function getCurrentDeviceCoords() { return new Promise((resolve, reject) => { if (!navigator.geolocation) { reject(new Error("Konum desteklenmiyor.")); return; } navigator.geolocation.getCurrentPosition(pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }), err => reject(err), { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }); }); }
     async function fetchHydrantLocationToInput(inputId, btnEl, silentMode = false) {
-      const inp = document.getElementById(inputId); if (!inp) return;
-      if (silentMode && inp.value && inp.value.trim() !== "") return;
+      const inp = document.getElementById(inputId);
       const prevHtml = btnEl ? btnEl.innerHTML : "";
       if (btnEl) { btnEl.disabled = true; btnEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Alınıyor...`; }
       try {
-        const coords = await getCurrentDeviceCoords(); userCurrentCoords = coords;
+        const coords = await getCurrentDeviceCoords();
+        userCurrentCoords = coords;
         if (inp && (!silentMode || !inp.value.trim())) inp.value = `${coords.lat.toFixed(6)}, ${coords.lng.toFixed(6)}`;
         if (activeModuleKey === "Hidrant") initOrUpdateHydrantMap();
       } catch (e) { if (!silentMode) alert("Mevcut konum alınamadı."); }
@@ -1454,14 +1756,22 @@
 
     function applyServerData(data) {
       if (!data || !data.ok) return;
-      if (data.settings) state.settings = Object.assign({}, state.settings, data.settings);
+      if (data.settings) {
+        const mergedPins = Object.assign({}, state.settings.shiftPins || {}, data.settings.shiftPins || {});
+        state.settings = Object.assign({}, state.settings, data.settings, { shiftPins: mergedPins });
+      }
+      if (data.definitions && typeof data.definitions === "object") {
+        state.definitions = Object.assign({}, state.definitions, data.definitions);
+      }
+      applyDefinitionsToState();
       if (Array.isArray(data.personnel)) state.personnel = data.personnel.map(p => Object.assign({}, p, { vardiya: normalizeShift(p.vardiya || "A"), gizli: isPersonHidden(p) }));
       if (Array.isArray(data.customTabs)) state.customTabs = data.customTabs;
       if (Array.isArray(data.vehicles)) state.vehicles = data.vehicles;
       if (Array.isArray(data.logs)) state.logs = data.logs;
       if (Array.isArray(data.announcements)) state.announcements = data.announcements;
       if (data.modules && typeof data.modules === "object") state.modules = Object.assign({}, state.modules, data.modules);
-      renderMenu(); renderHomeCards(); renderAnnouncementsFeed();
+      applyShiftUI();
+      renderMenu(); renderHomeCards(); renderEmergencyPhonesList(); renderAnnouncementsFeed();
       if (isAdminAuthenticated) renderAdminPanel();
       if (activeModuleKey && editingRecordRowIndex === null) renderModuleWorkspace(activeModuleKey);
     }
@@ -1511,14 +1821,15 @@
 
     window.onload = async function() {
       startLiveClock();
+      applyDefinitionsToState();
       const valid8h = getValidSavedSession();
       if (valid8h) {
         activeShift = normalizeShift(valid8h.shift || "A");
         currentSessionUser = { tc: valid8h.tc, name: valid8h.name || valid8h.tc, shift: activeShift, role: valid8h.role || "USER", allowedTabs: valid8h.allowedTabs || ["ALL"] };
-        if (valid8h.role === "ADMIN" && valid8h.tc === ADMIN_TC) isAdminAuthenticated = true;
+        if (valid8h.role === "ADMIN") isAdminAuthenticated = true;
         sessionStorage.setItem("portal_unlocked", "true");
       }
-      applyShiftUI(); renderMenu(); renderHomeCards(); renderAdminNewPersonnelTabs(); openTabByKey("ANA EKRAN", true);
+      applyShiftUI(); renderMenu(); renderHomeCards(); renderEmergencyPhonesList(); renderAdminNewPersonnelTabs(); openTabByKey("ANA EKRAN", true);
       await syncAllFromSheet(false);
       await checkInitialLockScreen();
     };
@@ -1560,6 +1871,15 @@
       });
     }
 
+    function renderEmergencyPhonesList() {
+      const box = document.getElementById("emergency-phones-list"); if (!box) return;
+      const list = (state.settings.emergencyPhones && state.settings.emergencyPhones.length) ? state.settings.emergencyPhones : DEFAULT_EMERGENCY_PHONES;
+      box.innerHTML = list.map(h => {
+        const tel = String(h.phone || "").replace(/\D/g, "");
+        return `<div class="hat-kart ${escapeHtml(h.color || "btn-ihbar")}"><div class="hat-bilgi"><span>${escapeHtml(h.icon || "📞")}</span><span class="hat-metin">${escapeHtml(h.label)}</span></div><a href="tel:${escapeHtml(tel)}" class="btn-ara">Ara</a></div>`;
+      }).join("");
+    }
+
     function openTabByKey(key, skipHistory = false) {
       const allItems = getAllMenuItems(), item = allItems.find(m => m.key === key) || allItems[0];
       if (!canUserAccessTab(item.key, item.title)) { alert("Bu sekmeye erişim yetkiniz bulunmamaktadır."); return; }
@@ -1569,7 +1889,7 @@
       highlightActiveNav(false);
       if (item.isHome) { activeModuleKey = null; activeCustomTabObj = null; document.getElementById("home-dashboard").style.display = "block"; }
       else if (item.isAnnouncements) { activeModuleKey = null; activeCustomTabObj = null; document.getElementById("announcements-view").style.display = "block"; renderAnnouncementsFeed(); }
-      else if (item.isEmergencyPhones) { activeModuleKey = null; activeCustomTabObj = null; document.getElementById("emergency-phones-view").style.display = "block"; }
+      else if (item.isEmergencyPhones) { activeModuleKey = null; activeCustomTabObj = null; document.getElementById("emergency-phones-view").style.display = "block"; renderEmergencyPhonesList(); }
       else if (item.isCustomTab && item.customTabObj) { activeModuleKey = null; activeCustomTabObj = item.customTabObj; document.getElementById("custom-tab-view").style.display = "block"; document.getElementById("custom-tab-heading").innerText = item.customTabObj.title; document.getElementById("custom-tab-url-label").innerText = item.customTabObj.url; document.getElementById("custom-tab-external-link").href = item.customTabObj.url; document.getElementById("custom-tab-iframe").src = item.customTabObj.url; }
       else if (item.moduleKey) { activeModuleKey = item.moduleKey; activeCustomTabObj = null; editingRecordRowIndex = null; activeHydrantStatusFilter = "ALL"; document.getElementById("module-workspace-view").style.display = "block"; renderModuleWorkspace(item.moduleKey); }
     }
@@ -1608,14 +1928,17 @@
       if (!pass) { errEl.innerText = "Lütfen portal giriş şifresini giriniz!"; errEl.style.display = "block"; return; }
       if (loginBtn) loginBtn.disabled = true;
       try {
-        if (tc === (state.settings.adminTc || ADMIN_TC) && pass === (state.settings.adminPass || ADMIN_PASS)) {
-          isAdminAuthenticated = true; persistSessionUser({ tc: ADMIN_TC, name: "Murat ORTAÇ", shift: selectedShift, role: "ADMIN", allowedTabs: ["ALL"] });
-          closeGuestPortalInLockScreen(); document.getElementById("portal-lock-screen").style.display = "none"; errEl.style.display = "none";
-          showWelcomeToast("Murat ORTAÇ", selectedShift, true); await syncAllFromSheet(false); openTabByKey("ANA EKRAN", true); return;
-        }
         if (hasBackend()) {
           const res = await apiPost({ action: "login", tc, password: pass, vardiya: selectedShift, device: navigator.platform || "Mobil/Web" });
           if (res && res.ok && res.allowed) {
+            const role = res.user?.role || "PERSONEL";
+            if (role === "ADMIN") {
+              isAdminAuthenticated = true;
+              state.settings.adminTc = tc;
+              persistSessionUser({ tc, name: res.user?.name || "Murat ORTAÇ", shift: selectedShift, role: "ADMIN", allowedTabs: ["ALL"] });
+              closeGuestPortalInLockScreen(); document.getElementById("portal-lock-screen").style.display = "none"; errEl.style.display = "none";
+              showWelcomeToast(res.user?.name || "Murat ORTAÇ", selectedShift, true); await syncAllFromSheet(false); openTabByKey("ANA EKRAN", true); return;
+            }
             const userShift = normalizeShift(res.user?.shift || selectedShift);
             if (userShift !== selectedShift) { errEl.innerText = `Hatalı vardiya seçimi! Bu T.C. Kimlik No ${userShift} Vardiyasına kayıtlıdır.`; errEl.style.display = "block"; return; }
             const fullName = res.user?.name || tc;
@@ -1623,15 +1946,37 @@
             closeGuestPortalInLockScreen(); document.getElementById("portal-lock-screen").style.display = "none"; errEl.style.display = "none";
             showWelcomeToast(fullName, userShift, false); await syncAllFromSheet(false); openTabByKey("ANA EKRAN", true);
           } else { errEl.innerText = (res && res.message) ? res.message : "Giriş reddedildi!"; errEl.style.display = "block"; }
+        } else {
+          errEl.innerText = "Backend bağlantısı bulunamadı."; errEl.style.display = "block";
         }
       } finally { if (loginBtn) loginBtn.disabled = false; }
     }
 
-    function requestProtectedAction(title, callback) { pendingPinCallback = callback; document.getElementById("pinModalTitle").innerText = title || "Yetkili Şifresi"; const inp = document.getElementById("pinInput"); inp.value = ""; document.getElementById("pinModal").style.display = "flex"; setTimeout(() => inp.focus(), 80); }
-    function closePinModal() { document.getElementById("pinModal").style.display = "none"; pendingPinCallback = null; }
+    function getShiftPin(shiftCode) {
+      const sh = normalizeShift(shiftCode || activeShift);
+      const pins = state.settings.shiftPins || {};
+      const defaults = { A: "394393", B: "394394", C: "394395", D: "394396" };
+      return String(pins[sh] || defaults[sh] || "").trim();
+    }
+
+    function requestProtectedAction(title, callback, targetShift = null) {
+      if (isAdminUser()) { if (typeof callback === "function") callback(); return; }
+      pendingPinCallback = callback;
+      pendingPinTargetShift = normalizeShift(targetShift || activeShift);
+      document.getElementById("pinModalTitle").innerText = `${pendingPinTargetShift} Vardiyası • ${title || "Yetkili Şifresi"}`;
+      document.getElementById("pinModalDesc").innerText = `${pendingPinTargetShift} vardiyası işlem/çıktı şifresini giriniz.`;
+      const inp = document.getElementById("pinInput"); inp.value = ""; document.getElementById("pinModal").style.display = "flex"; setTimeout(() => inp.focus(), 80);
+    }
+    function closePinModal() { document.getElementById("pinModal").style.display = "none"; pendingPinCallback = null; pendingPinTargetShift = null; }
     function confirmPinModal() {
       const entered = document.getElementById("pinInput").value.trim();
-      if (entered !== String(state.settings.actionPin || "394393").trim() && entered !== (state.settings.adminPass || ADMIN_PASS)) { alert("Hatalı şifre! İşlem onaylanmadı."); document.getElementById("pinInput").value = ""; return; }
+      const expectedShiftPin = getShiftPin(pendingPinTargetShift || activeShift);
+      const adminPass = String(state.settings.adminPass || "").trim();
+      if (!entered || (entered !== expectedShiftPin && (!adminPass || entered !== adminPass))) {
+        alert("Hatalı vardiya şifresi! İşlem onaylanmadı.");
+        document.getElementById("pinInput").value = "";
+        return;
+      }
       const cb = pendingPinCallback; closePinModal(); if (typeof cb === "function") cb();
     }
 
@@ -1669,7 +2014,7 @@
       const editId = document.getElementById("edit-ann-id").value.trim(), vardiya = document.getElementById("ann-shift-input").value || "TÜMÜ", title = document.getElementById("ann-title-input").value.trim(), content = document.getElementById("ann-content-input").value.trim();
       if (!title && !content && !selectedAnnouncementImageBase64) return;
       const now = new Date();
-      const item = { id: editId || ("ann_" + Date.now()), vardiya, title: title || "Vardiya Amiri Bilgilendirmesi", content, image: selectedAnnouncementImageBase64 || "", author: "Murat ORTAÇ • Vardiya Amiri", date: formatDateTR(now), time: formatTimeTR(now), timestamp: now.getTime() };
+      const item = { id: editId || ("ann_" + Date.now()), vardiya, title: title || "Vardiya Amiri Bilgilendirmesi", content, image: selectedAnnouncementImageBase64 || "", author: `${(state.settings.adminName || "Murat ORTAÇ").split("-")[0].trim()} • Vardiya Amiri`, date: formatDateTR(now), time: formatTimeTR(now), timestamp: now.getTime() };
       const res = await apiPost({ action: editId ? "updateAnnouncement" : "addAnnouncement", announcement: item });
       if (res && res.ok) applyServerData(res);
       cancelAnnouncementEdit(); showTopAnnouncementBanner(item);
@@ -1694,32 +2039,209 @@
     function openImageLightbox(src) { document.getElementById("lightbox-img").src = src; document.getElementById("image-lightbox").style.display = "flex"; }
     function closeImageLightbox() { document.getElementById("image-lightbox").style.display = "none"; }
 
-    function loginAdmin() {
-      const u = document.getElementById("admin-user").value.trim(), p = document.getElementById("admin-pass").value.trim(), err = document.getElementById("admin-login-error");
-      if (u === (state.settings.adminTc || ADMIN_TC) && p === (state.settings.adminPass || ADMIN_PASS)) {
-        isAdminAuthenticated = true; persistSessionUser({ tc: ADMIN_TC, name: "Murat ORTAÇ", shift: activeShift, role: "ADMIN", allowedTabs: ["ALL"] });
-        err.style.display = "none"; document.getElementById("admin-login-box").style.display = "none"; document.getElementById("admin-dashboard").style.display = "flex";
-        syncAllFromSheet(false); renderAdminPanel();
-      } else err.style.display = "block";
+    async function loginAdmin() {
+      const u = document.getElementById("admin-user").value.replace(/\D/g, "").trim();
+      const p = document.getElementById("admin-pass").value.trim();
+      const err = document.getElementById("admin-login-error");
+      if (!u || !p) { err.innerText = "T.C. ve şifre zorunludur!"; err.style.display = "block"; return; }
+      try {
+        const res = await apiPost({ action: "adminLogin", tc: u, password: p, vardiya: activeShift });
+        if (res && res.ok && res.allowed) {
+          isAdminAuthenticated = true;
+          state.settings.adminTc = u;
+          persistSessionUser({ tc: u, name: res.user?.name || "Murat ORTAÇ", shift: activeShift, role: "ADMIN", allowedTabs: ["ALL"] });
+          err.style.display = "none"; document.getElementById("admin-login-box").style.display = "none"; document.getElementById("admin-dashboard").style.display = "flex";
+          await syncAllFromSheet(false); renderAdminPanel();
+        } else {
+          err.innerText = res?.message || "Kullanıcı adı veya şifre hatalı!";
+          err.style.display = "block";
+        }
+      } catch (e) {
+        err.innerText = "Bağlantı hatası oluştu.";
+        err.style.display = "block";
+      }
     }
     function logoutAdmin() { isAdminAuthenticated = false; document.getElementById("admin-dashboard").style.display = "none"; document.getElementById("admin-login-box").style.display = "block"; }
+    function switchAdminTab(tabName, btnEl) {
+      activeAdminTab = tabName;
+      document.querySelectorAll(".admin-tab-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-admin-tab") === tabName || b === btnEl));
+      document.querySelectorAll(".admin-tab-panel").forEach(p => p.classList.toggle("active", p.id === "admin-tab-" + tabName));
+    }
     function renderAdminNewPersonnelTabs() { const box = document.getElementById("new-pers-tabs"); if (box) box.innerHTML = getPermissionTabChoices().map(t => `<label class="chk-item"><input type="checkbox" class="new-pers-tab-chk" value="${escapeHtml(t)}" checked /><span>${escapeHtml(t)}</span></label>`).join(""); }
+
     function renderAdminPanel() {
+      const activePersCount = (state.personnel || []).filter(p => (p.durum || "AKTIF").toUpperCase() === "AKTIF" && !isPersonHidden(p)).length;
+      const activeVehCount = (state.vehicles || []).filter(v => (v.durum || "AKTIF").toUpperCase() === "AKTIF").length;
+      const activeTabCount = (state.customTabs || []).filter(ct => (ct.status || "AKTIF").toUpperCase() === "AKTIF").length;
+      const kpiP = document.getElementById("admin-kpi-personnel"); if (kpiP) kpiP.innerText = activePersCount;
+      const kpiV = document.getElementById("admin-kpi-vehicles"); if (kpiV) kpiV.innerText = activeVehCount;
+      const kpiT = document.getElementById("admin-kpi-tabs"); if (kpiT) kpiT.innerText = activeTabCount;
+      const kpiAL = document.getElementById("admin-kpi-ann-logs"); if (kpiAL) kpiAL.innerText = `${(state.announcements || []).length} / ${(state.logs || []).length}`;
+      switchAdminTab(activeAdminTab);
+
       const locked = !!state.settings.lockEnabled;
       document.getElementById("btn-set-active").classList.toggle("selected", locked); document.getElementById("btn-set-passive").classList.toggle("selected", !locked);
       const stText = document.getElementById("lock-status-text"); stText.innerText = locked ? "Mevcut Durum: AKTİF (Yalnızca Yetkili T.C. + Ortak Şifre)" : "Mevcut Durum: PASİF (Herkese Açık)"; stText.style.color = locked ? "#15803d" : "#b91c1c";
-      document.getElementById("site-password-setting").value = state.settings.sharedPassword || "12345"; document.getElementById("action-pin-setting").value = state.settings.actionPin || "394393";
-      renderAdminNewPersonnelTabs(); renderAdminCustomTabsTable(); renderAdminPersonnelTable(); renderAdminVehiclesTable(); renderAdminAnnouncementsTable(); renderLoginLogsTable();
+      document.getElementById("admin-info-name").innerText = state.settings.adminName || "Murat ORTAÇ - Vardiya Amiri";
+      document.getElementById("admin-info-tc").innerText = state.settings.adminTc ? state.settings.adminTc.replace(/\d(?=\d{3})/g, "•") : "•••••••••••";
+      document.getElementById("admin-info-contact").innerText = `${state.settings.adminPhone || "-"} / ${state.settings.adminEmail || "-"}`;
+      document.getElementById("admin-new-phone-input").value = state.settings.adminPhone || "";
+      document.getElementById("admin-new-pass-input").value = "";
+      document.getElementById("site-password-setting").value = "";
+      const pins = state.settings.shiftPins || {};
+      SHIFTS.forEach(s => { const el = document.getElementById("shift-pin-" + s); if (el) el.value = pins[s] || ""; });
+      renderAdminNewPersonnelTabs(); renderAdminCabinetsTable(); renderAdminEmergencyTable(); renderAdminDefinitionsTable();
+      renderAdminCustomTabsTable(); renderAdminPersonnelTable(); renderAdminVehiclesTable(); renderAdminAnnouncementsTable(); renderLoginLogsTable();
     }
     function showAdminSavedMsg() { const m = document.getElementById("settings-saved-msg"); m.style.display = "block"; setTimeout(() => { m.style.display = "none"; }, 2800); }
+
+    async function updateAdminProfile() {
+      if (!isAdminAuthenticated) return;
+      const newPass = document.getElementById("admin-new-pass-input").value.trim();
+      const newPhone = document.getElementById("admin-new-phone-input").value.trim();
+      const res = await apiPost({ action: "updateAdminProfile", tc: currentSessionUser.tc, newPassword: newPass, phone: newPhone });
+      if (res && res.ok) applyServerData(res);
+      else { if (newPhone) state.settings.adminPhone = newPhone; applyPhoneAndCommanderUI(); renderAdminPanel(); }
+      showAdminSavedMsg();
+    }
+
+    async function saveShiftPins() {
+      if (!isAdminAuthenticated) return;
+      const shiftPins = {};
+      SHIFTS.forEach(s => {
+        const val = (document.getElementById("shift-pin-" + s)?.value || "").trim();
+        if (val) shiftPins[s] = val;
+      });
+      state.settings.shiftPins = Object.assign({}, state.settings.shiftPins, shiftPins);
+      const res = await apiPost({ action: "setShiftPins", shiftPins: state.settings.shiftPins });
+      if (res && res.ok) applyServerData(res);
+      showAdminSavedMsg();
+    }
+
+    function resetCabinetForm() { editingCabinetIndex = null; document.getElementById("cabinet-name-input").value = ""; document.getElementById("cabinet-order-input").value = ""; }
+    async function addOrUpdateCabinet() {
+      if (!isAdminAuthenticated) return;
+      const name = document.getElementById("cabinet-name-input").value.trim().toUpperCase();
+      if (!name) return;
+      const list = (state.settings.cabinets || DEFAULT_CABINETS).slice();
+      if (editingCabinetIndex !== null && list[editingCabinetIndex] !== undefined) {
+        list[editingCabinetIndex] = name;
+      } else {
+        const ord = parseInt(document.getElementById("cabinet-order-input").value, 10);
+        if (!isNaN(ord) && ord >= 1 && ord <= list.length + 1) list.splice(ord - 1, 0, name);
+        else list.push(name);
+      }
+      state.settings.cabinets = list;
+      applyDefinitionsToState();
+      const res = await apiPost({ action: "saveDefinition", key: "dolaplar", value: list.join(", ") });
+      if (res && res.ok) applyServerData(res);
+      resetCabinetForm(); renderAdminCabinetsTable(); showAdminSavedMsg();
+    }
+    function startEditCabinet(idx) {
+      const list = state.settings.cabinets || DEFAULT_CABINETS;
+      if (!list[idx]) return;
+      editingCabinetIndex = idx;
+      document.getElementById("cabinet-name-input").value = list[idx];
+      document.getElementById("cabinet-order-input").value = idx + 1;
+    }
+    async function deleteCabinet(idx) {
+      if (!isAdminAuthenticated) return;
+      const list = (state.settings.cabinets || DEFAULT_CABINETS).slice();
+      list.splice(idx, 1);
+      state.settings.cabinets = list;
+      applyDefinitionsToState();
+      const res = await apiPost({ action: "saveDefinition", key: "dolaplar", value: list.join(", ") });
+      if (res && res.ok) applyServerData(res);
+      renderAdminCabinetsTable(); showAdminSavedMsg();
+    }
+    function renderAdminCabinetsTable() {
+      const tbody = document.getElementById("admin-cabinets-tbody"); if (!tbody) return;
+      const list = state.settings.cabinets || DEFAULT_CABINETS;
+      tbody.innerHTML = list.map((c, idx) => `<tr><td>${idx + 1}</td><td><strong>${escapeHtml(c)}</strong></td><td style="white-space:nowrap;"><button type="button" class="j-btn j-btn-blue j-btn-sm" onclick="startEditCabinet(${idx})">Düzenle</button> <button type="button" class="j-btn j-btn-red j-btn-sm" onclick="deleteCabinet(${idx})">Sil</button></td></tr>`).join("");
+    }
+
+    function resetEmergencyForm() {
+      document.getElementById("edit-emergency-index").value = "";
+      document.getElementById("em-label-input").value = "";
+      document.getElementById("em-phone-input").value = "";
+      document.getElementById("em-icon-input").value = "📞";
+      document.getElementById("em-color-input").value = "btn-ihbar";
+    }
+    async function saveEmergencyPhone() {
+      if (!isAdminAuthenticated) return;
+      const idxStr = document.getElementById("edit-emergency-index").value;
+      const label = document.getElementById("em-label-input").value.trim();
+      const phone = document.getElementById("em-phone-input").value.trim();
+      const icon = document.getElementById("em-icon-input").value.trim() || "📞";
+      const color = document.getElementById("em-color-input").value || "btn-ihbar";
+      if (!label || !phone) return;
+      const list = (state.settings.emergencyPhones || DEFAULT_EMERGENCY_PHONES).slice();
+      const entry = { label, phone, icon, color };
+      if (idxStr !== "" && list[Number(idxStr)]) list[Number(idxStr)] = entry;
+      else list.push(entry);
+      state.settings.emergencyPhones = list;
+      renderEmergencyPhonesList(); renderAdminEmergencyTable();
+      const res = await apiPost({ action: "saveDefinition", key: "acil_telefonlar", value: JSON.stringify(list) });
+      if (res && res.ok) applyServerData(res);
+      resetEmergencyForm(); showAdminSavedMsg();
+    }
+    function startEditEmergency(idx) {
+      const list = state.settings.emergencyPhones || DEFAULT_EMERGENCY_PHONES;
+      const item = list[idx]; if (!item) return;
+      document.getElementById("edit-emergency-index").value = idx;
+      document.getElementById("em-label-input").value = item.label || "";
+      document.getElementById("em-phone-input").value = item.phone || "";
+      document.getElementById("em-icon-input").value = item.icon || "📞";
+      document.getElementById("em-color-input").value = item.color || "btn-ihbar";
+    }
+    async function deleteEmergency(idx) {
+      if (!isAdminAuthenticated) return;
+      const list = (state.settings.emergencyPhones || DEFAULT_EMERGENCY_PHONES).slice();
+      list.splice(idx, 1);
+      state.settings.emergencyPhones = list;
+      renderEmergencyPhonesList(); renderAdminEmergencyTable();
+      const res = await apiPost({ action: "saveDefinition", key: "acil_telefonlar", value: JSON.stringify(list) });
+      if (res && res.ok) applyServerData(res);
+      showAdminSavedMsg();
+    }
+    function renderAdminEmergencyTable() {
+      const tbody = document.getElementById("admin-emergency-tbody"); if (!tbody) return;
+      const list = state.settings.emergencyPhones || DEFAULT_EMERGENCY_PHONES;
+      tbody.innerHTML = list.map((h, idx) => `<tr><td>${idx + 1}</td><td>${escapeHtml(h.icon || "")} <strong>${escapeHtml(h.label)}</strong></td><td>${escapeHtml(h.phone)}</td><td>${escapeHtml(h.color)}</td><td style="white-space:nowrap;"><button type="button" class="j-btn j-btn-blue j-btn-sm" onclick="startEditEmergency(${idx})">Düzenle</button> <button type="button" class="j-btn j-btn-red j-btn-sm" onclick="deleteEmergency(${idx})">Sil</button></td></tr>`).join("");
+    }
+
+    async function saveDefinitionEntry() {
+      if (!isAdminAuthenticated) return;
+      const key = document.getElementById("def-key-input").value.trim();
+      const value = document.getElementById("def-val-input").value.trim();
+      if (!key) return;
+      state.definitions[key] = value;
+      applyDefinitionsToState();
+      const res = await apiPost({ action: "saveDefinition", key, value });
+      if (res && res.ok) applyServerData(res);
+      document.getElementById("def-key-input").value = ""; document.getElementById("def-val-input").value = "";
+      renderAdminDefinitionsTable(); showAdminSavedMsg();
+    }
+    async function deleteDefinitionEntry(key) {
+      if (!isAdminAuthenticated) return;
+      delete state.definitions[key];
+      const res = await apiPost({ action: "deleteDefinition", key });
+      if (res && res.ok) applyServerData(res);
+      renderAdminDefinitionsTable();
+    }
+    function renderAdminDefinitionsTable() {
+      const tbody = document.getElementById("admin-definitions-tbody"); if (!tbody) return;
+      const keys = Object.keys(state.definitions || {});
+      tbody.innerHTML = keys.length ? keys.map(k => `<tr><td><strong>${escapeHtml(k)}</strong></td><td>${escapeHtml(String(state.definitions[k] || "").slice(0, 120))}</td><td><button type="button" class="j-btn j-btn-red j-btn-sm" onclick="deleteDefinitionEntry('${escapeHtml(k)}')">Sil</button></td></tr>`).join("") : `<tr><td colspan="3" style="text-align:center;color:#64748b;">Sheet tanimlar kaydı bekleniyor.</td></tr>`;
+    }
+
     async function saveCustomTab(ev) { ev.preventDefault(); if (!isAdminAuthenticated) return; const editId = document.getElementById("edit-custom-tab-id").value.trim(), title = document.getElementById("custom-tab-title").value.trim(), url = document.getElementById("custom-tab-url").value.trim(), icon = document.getElementById("custom-tab-icon").value, status = document.getElementById("custom-tab-status").value; const res = await apiPost({ action: editId ? "updateCustomTab" : "addCustomTab", id: editId || ("tab_" + Date.now()), title, url, icon, status, createdAt: formatDateTR(new Date()) }); if (res && res.ok) applyServerData(res); cancelCustomTabEdit(); showAdminSavedMsg(); }
     function startEditCustomTab(id) { const ct = (state.customTabs || []).find(c => String(c.id) === String(id)); if (!ct) return; document.getElementById("edit-custom-tab-id").value = ct.id; document.getElementById("custom-tab-title").value = ct.title; document.getElementById("custom-tab-url").value = ct.url; document.getElementById("custom-tab-icon").value = ct.icon || "fa-link"; document.getElementById("custom-tab-status").value = ct.status || "AKTIF"; document.getElementById("customTabSubmitBtn").innerHTML = `<i class="fa-solid fa-check"></i> Sekmeyi Güncelle`; document.getElementById("customTabCancelBtn").style.display = "inline-flex"; }
     function cancelCustomTabEdit() { document.getElementById("edit-custom-tab-id").value = ""; document.getElementById("custom-tab-title").value = ""; document.getElementById("custom-tab-url").value = ""; document.getElementById("customTabSubmitBtn").innerHTML = `<i class="fa-solid fa-plus"></i> Sekme Ekle`; document.getElementById("customTabCancelBtn").style.display = "none"; }
     function deleteCustomTab(id) { requestProtectedAction("Özel Sekme Silme Şifresi", async () => { const res = await apiPost({ action: "deleteCustomTab", id }); if (res && res.ok) applyServerData(res); }); }
     function renderAdminCustomTabsTable() { const tbody = document.getElementById("admin-custom-tabs-tbody"); if (!tbody) return; tbody.innerHTML = (state.customTabs || []).map((ct, idx) => `<tr><td>${idx + 1}</td><td><strong>${escapeHtml(ct.title)}</strong></td><td>${escapeHtml(ct.url)}</td><td><span class="${String(ct.status || "AKTIF").toUpperCase() === "AKTIF" ? "badge-aktif" : "badge-pasif"}">${escapeHtml(ct.status || "AKTIF")}</span></td><td>${escapeHtml(normalizeDateInput(ct.createdAt || "-"))}</td><td style="white-space:nowrap;"><button type="button" class="j-btn j-btn-blue j-btn-sm" onclick="startEditCustomTab('${escapeHtml(ct.id)}')">Düzenle</button> <button type="button" class="j-btn j-btn-red j-btn-sm" onclick="deleteCustomTab('${escapeHtml(ct.id)}')">Sil</button></td></tr>`).join(""); }
     async function setPortalLockState(locked) { state.settings.lockEnabled = !!locked; if (locked) sessionStorage.removeItem("portal_unlocked"); const res = await apiPost({ action: "setLock", lockEnabled: !!locked }); if (res && res.ok) applyServerData(res); showAdminSavedMsg(); }
-    async function saveSitePassword() { const pass = document.getElementById("site-password-setting").value.trim(); if (!pass) return; const res = await apiPost({ action: "setSharedPassword", password: pass }); if (res && res.ok) applyServerData(res); showAdminSavedMsg(); }
-    async function saveActionPin() { const pin = document.getElementById("action-pin-setting").value.trim(); if (!pin) return; const res = await apiPost({ action: "setActionPin", actionPin: pin }); if (res && res.ok) applyServerData(res); showAdminSavedMsg(); }
+    async function saveSitePassword() { const pass = document.getElementById("site-password-setting").value.trim(); if (!pass) return; const res = await apiPost({ action: "setSharedPassword", password: pass }); if (res && res.ok) applyServerData(res); document.getElementById("site-password-setting").value = ""; showAdminSavedMsg(); }
 
     async function addNewPersonnel() {
       const tc = document.getElementById("new-pers-tc").value.replace(/\D/g, "").trim(), adSoyad = document.getElementById("new-pers-name").value.trim(), vardiya = normalizeShift(document.getElementById("new-pers-shift")?.value || activeShift);
@@ -1739,7 +2261,7 @@
     async function saveEditedPersonnel() {
       const rowIndex = Number(document.getElementById("editPersRowIndex").value), p = (state.personnel || []).find(item => Number(item._rowIndex) === rowIndex); if (!p) return;
       const updated = {}; PERSONNEL_PROFILE_COLUMNS.forEach(col => { updated[col] = document.getElementById("ep_" + col.replace(/[^a-zA-Z0-9]/g, "_")).value.trim(); });
-      requestProtectedAction("Personel Özlük Düzenleme Şifresi", async () => { const res = await apiPost(Object.assign({ action: "updatePersonnel", rowIndex, durum: p.durum || "AKTIF", gizli: !!p.gizli, allowedTabs: p.allowedTabs || ["ALL"] }, updated)); if (res && res.ok) applyServerData(res); closeEditPersonModal(); showAdminSavedMsg(); });
+      requestProtectedAction("Personel Özlük Düzenleme Şifresi", async () => { const res = await apiPost(Object.assign({ action: "updatePersonnel", rowIndex, durum: p.durum || "AKTIF", gizli: !!p.gizli, allowedTabs: p.allowedTabs || ["ALL"] }, updated)); if (res && res.ok) applyServerData(res); closeEditPersonModal(); showAdminSavedMsg(); }, normalizeShift(p.vardiya || activeShift));
     }
     function openPermModal(rowIndex) {
       const person = state.personnel.find(p => Number(p._rowIndex) === Number(rowIndex)); if (!person) return;
@@ -1755,15 +2277,22 @@
       const res = await apiPost({ action: "updatePersonnel", rowIndex, adSoyad: person.adSoyad, tc: person.tc, vardiya: normalizeShift(person.vardiya), gorevi: person.gorevi, durum: person.durum, gizli: !!person.gizli, allowedTabs });
       if (res && res.ok) applyServerData(res); closePermModal(); showAdminSavedMsg();
     }
-    async function setPersonnelHiddenState(rowIndex, targetHidden) { const p = state.personnel.find(item => Number(item._rowIndex) === Number(rowIndex)); if (!p) return; const res = await apiPost({ action: "updatePersonnel", rowIndex, "TC KİMLİK NO": p.tc || "", "ADI SOYADI": p.adSoyad || "", "VARDİYA": normalizeShift(p.vardiya), durum: p.durum || "AKTIF", gizli: !!targetHidden, allowedTabs: p.allowedTabs || ["ALL"] }); if (res && res.ok) applyServerData(res); showAdminSavedMsg(); }
-    async function togglePersonnelStatus(rowIndex) { const res = await apiPost({ action: "togglePersonnelStatus", rowIndex: Number(rowIndex) }); if (res && res.ok) applyServerData(res); }
-    async function deletePersonnelRow(rowIndex) { requestProtectedAction("Personel Silme Şifresi", async () => { const res = await apiPost({ action: "deletePersonnel", rowIndex: Number(rowIndex) }); if (res && res.ok) applyServerData(res); }); }
+    async function deletePersonnelRow(rowIndex) { const p = state.personnel.find(item => Number(item._rowIndex) === Number(rowIndex)); requestProtectedAction("Personel Silme Şifresi", async () => { const res = await apiPost({ action: "deletePersonnel", rowIndex: Number(rowIndex) }); if (res && res.ok) applyServerData(res); }, normalizeShift(p?.vardiya || activeShift)); }
     function renderAdminPersonnelTable() {
       const tbody = document.getElementById("admin-personnel-tbody"); if (!tbody) return;
-      tbody.innerHTML = (state.personnel || []).map((p, idx) => `<tr><td>${idx + 1}</td><td><strong>${escapeHtml(normalizeShift(p.vardiya || "A"))}</strong></td><td>${escapeHtml(p.tc || "-")}</td><td><strong>${escapeHtml(p.adSoyad)}</strong></td><td>${escapeHtml(p.gorevi || "-")}</td><td>${escapeHtml(p.telefonu || "-")}</td><td>${escapeHtml(p.kanGrubu || "-")}</td><td>${escapeHtml((p.ayakkabiNumarasi || "-") + " / " + (p.ehliyet || "-"))}</td><td>${escapeHtml((p.nomexBeden || "-") + " / " + (p.nomexBot || "-"))}</td><td>${escapeHtml(normalizeDateInput(p.ilkYardimTarihi || "-"))}</td><td><span class="${(p.durum || "AKTIF") === "AKTIF" ? "badge-aktif" : "badge-pasif"}">${escapeHtml(p.durum || "AKTIF")}</span>${isPersonHidden(p) ? `<span class="badge-gizli">GİZLİ</span>` : ""}</td><td style="white-space:nowrap;"><button type="button" class="j-btn j-btn-amber j-btn-sm" onclick="openEditPersonModal(${p._rowIndex})">Özlük</button> <button type="button" class="j-btn j-btn-blue j-btn-sm" onclick="openPermModal(${p._rowIndex})">Sekmeler</button> <button type="button" class="j-btn j-btn-red j-btn-sm" onclick="deletePersonnelRow(${p._rowIndex})">Sil</button></td></tr>`).join("");
+      const q = (document.getElementById("admin-pers-search")?.value || "").toLowerCase().trim();
+      const shFilter = document.getElementById("admin-pers-shift-filter")?.value || "";
+      const list = (state.personnel || []).filter(p => {
+        const pShift = normalizeShift(p.vardiya || "A");
+        if (shFilter && pShift !== shFilter) return false;
+        if (q && ![p.tc, p.adSoyad, p.gorevi, p.telefonu, pShift].map(x => String(x || "").toLowerCase()).join(" ").includes(q)) return false;
+        return true;
+      });
+      if (!list.length) { tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;color:#64748b;padding:14px;">Filtreye uygun personel bulunamadı.</td></tr>`; return; }
+      tbody.innerHTML = list.map((p, idx) => `<tr><td>${idx + 1}</td><td><strong>${escapeHtml(normalizeShift(p.vardiya || "A"))}</strong></td><td>${escapeHtml(p.tc || "-")}</td><td><strong>${escapeHtml(p.adSoyad)}</strong></td><td>${escapeHtml(p.gorevi || "-")}</td><td>${escapeHtml(p.telefonu || "-")}</td><td>${escapeHtml(p.kanGrubu || "-")}</td><td>${escapeHtml((p.ayakkabiNumarasi || "-") + " / " + (p.ehliyet || "-"))}</td><td>${escapeHtml((p.nomexBeden || "-") + " / " + (p.nomexBot || "-"))}</td><td>${escapeHtml(normalizeDateInput(p.ilkYardimTarihi || "-"))}</td><td><span class="${(p.durum || "AKTIF") === "AKTIF" ? "badge-aktif" : "badge-pasif"}">${escapeHtml(p.durum || "AKTIF")}</span>${isPersonHidden(p) ? `<span class="badge-gizli">GİZLİ</span>` : ""}</td><td style="white-space:nowrap;"><button type="button" class="j-btn j-btn-amber j-btn-sm" onclick="openEditPersonModal(${p._rowIndex})">Özlük</button> <button type="button" class="j-btn j-btn-blue j-btn-sm" onclick="openPermModal(${p._rowIndex})">Sekmeler</button> <button type="button" class="j-btn j-btn-red j-btn-sm" onclick="deletePersonnelRow(${p._rowIndex})">Sil</button></td></tr>`).join("");
     }
     async function addNewVehicle() { const plaka = document.getElementById("new-vehicle-plate").value.trim().toUpperCase(), modelBirim = document.getElementById("new-vehicle-model").value.trim() || "İtfaiye Aracı"; if (!plaka) return; const res = await apiPost({ action: "addVehicle", plaka, modelBirim, durum: "AKTIF" }); if (res && res.ok) applyServerData(res); showAdminSavedMsg(); }
-    async function toggleVehicleStatus(rowIndex) { const res = await apiPost({ action: "toggleVehicleStatus", rowIndex: Number(rowIndex) }); if (res && res.ok) applyServerData(res); }
+    async function toggleVehicleStatus(rowIndex) { requestProtectedAction("Araç Durum Değiştirme Şifresi", async () => { const res = await apiPost({ action: "toggleVehicleStatus", rowIndex: Number(rowIndex) }); if (res && res.ok) applyServerData(res); }); }
     async function deleteVehicleRow(rowIndex) { requestProtectedAction("Araç Silme Şifresi", async () => { const res = await apiPost({ action: "deleteVehicle", rowIndex: Number(rowIndex) }); if (res && res.ok) applyServerData(res); }); }
     function renderAdminVehiclesTable() { const tbody = document.getElementById("admin-vehicles-tbody"); if (!tbody) return; tbody.innerHTML = (state.vehicles || []).map((v, idx) => `<tr><td>${idx + 1}</td><td><strong>${escapeHtml(v.plaka)}</strong></td><td>${escapeHtml(v.modelBirim || "-")}</td><td><span class="${(v.durum || "AKTIF") === "AKTIF" ? "badge-aktif" : "badge-pasif"}">${escapeHtml(v.durum || "AKTIF")}</span></td><td>${escapeHtml(normalizeDateInput(v.eklenmeTarihi || "-"))}</td><td style="white-space:nowrap;"><button type="button" class="j-btn j-btn-light j-btn-sm" onclick="toggleVehicleStatus(${v._rowIndex})">Değiştir</button> <button type="button" class="j-btn j-btn-red j-btn-sm" onclick="deleteVehicleRow(${v._rowIndex})">Sil</button></td></tr>`).join(""); }
     function renderAdminAnnouncementsTable() { const tbody = document.getElementById("admin-announcements-tbody"); if (!tbody) return; tbody.innerHTML = (state.announcements || []).map((a, idx) => `<tr><td>${idx + 1}</td><td><strong>${escapeHtml(a.vardiya || "TÜMÜ")}</strong></td><td><strong>${escapeHtml(a.title)}</strong></td><td>${escapeHtml((a.content || "").slice(0, 45))}</td><td>${a.image ? `<span class="badge-aktif">Var</span>` : "Yok"}</td><td>${escapeHtml(normalizeDateInput(a.date || ""))} ${escapeHtml(normalizeTimeInput(a.time || ""))}</td><td style="white-space:nowrap;"><button type="button" class="j-btn j-btn-blue j-btn-sm" onclick="startEditAnnouncement('${escapeHtml(a.id)}')">Düzenle</button> <button type="button" class="j-btn j-btn-red j-btn-sm" onclick="deleteAnnouncement('${escapeHtml(a.id)}')">Sil</button></td></tr>`).join(""); }
@@ -1853,7 +2382,7 @@
           { id: "EĞİTİM TARİHİ", label: "EĞİTİM TARİHİ", type: "date", required: true },
           { id: "EĞİTİM SAATİ", label: "EĞİTİM SAATİ (SS:DD)", type: "time", required: true },
           { id: "EĞİTİM ADI", label: "EĞİTİM ADI", type: "text", required: true },
-          { id: "SÜRESİ", label: "SÜRESİ", type: "text", required: true },
+          { id: "SÜRESİ", label: "SÜRESİ (MAX 45 DK)", type: "trainingDuration", required: true, placeholder: "Örn: 30 (otomatik dk eklenir)" },
           { id: "EĞİTMEN", label: "EĞİTMEN", type: "select", source: "personnel", required: true, span2: true },
           { id: "EĞİTİM ALAN PERSONELLER", label: "EĞİTİM ALAN PERSONELLER", type: "checkboxes", source: "personnel", span2: true },
           { id: "EĞİTİM ALMAYAN PERSONELLER", label: "EĞİTİM ALMAYAN PERSONELLER", type: "checkboxes", source: "personnel", span2: true },
@@ -1879,7 +2408,7 @@
         fields: [
           { id: "VARDİYA", label: "VARDİYA", type: "select", options: ["A", "B", "C", "D"], defaultShift: true, required: true },
           { id: "ARAÇ PLAKASI", label: "ARAÇ PLAKASI", type: "select", source: "vehicles", required: true },
-          { id: "DOLAP", label: "DOLAP", type: "select", options: ["1.DOLAP", "2.DOLAP", "3.DOLAP", "4.DOLAP", "5.DOLAP", "6.DOLAP", "7.DOLAP", "8.DOLAP", "9.DOLAP", "10.DOLAP", "GENEL", "DİĞER"], required: true },
+          { id: "DOLAP", label: "DOLAP", type: "select", options: DEFAULT_CABINETS.slice(), required: true },
           { id: "MALZEME ADI", label: "MALZEME ADI", type: "text", required: true },
           { id: "ADET", label: "ADET", type: "number", required: true },
           { id: "DURUM", label: "DURUM", type: "select", options: ["SAĞLAM", "EKSİK", "ARIZALI", "DEĞİŞTİRİLDİ"], required: true },
@@ -1920,6 +2449,56 @@
       return `${prefix}-${String(maxNum + 1).padStart(4, "0")}`;
     }
 
+    function initOrUpdateHydrantMap() {
+      const mapEl = document.getElementById("hydrant-map-container");
+      if (!mapEl || typeof L === "undefined") return;
+      if (!hydrantMapInstance) {
+        hydrantMapInstance = L.map("hydrant-map-container").setView([37.0715, 35.4210], 13);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(hydrantMapInstance);
+        hydrantMarkersLayer = L.layerGroup().addTo(hydrantMapInstance);
+        hydrantUserLayer = L.layerGroup().addTo(hydrantMapInstance);
+      }
+      hydrantMarkersLayer.clearLayers();
+      hydrantMarkersByRow = {};
+      const rows = getFilteredModuleRecords("Hidrant").filter(r => {
+        if (activeHydrantStatusFilter === "ALL") return true;
+        return String(r["DURUM"] || "").toLowerCase().trim() === activeHydrantStatusFilter.toLowerCase().trim();
+      });
+      const bounds = [];
+      rows.forEach(r => {
+        const coords = parseLatLng(r["KONUM"]);
+        if (!coords) return;
+        const st = getHydrantStatusStyle(r["DURUM"]);
+        const icon = L.divIcon({
+          className: "hydrant-pin-marker",
+          html: `<div class="hydrant-pin-bubble" style="background:${st.color};"><i class="fa-solid ${st.icon}"></i></div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 28]
+        });
+        const distTxt = userCurrentCoords ? `<br/>Mesafe: <b>${calculateDistanceKm(userCurrentCoords.lat, userCurrentCoords.lng, coords.lat, coords.lng).toFixed(2)} km</b>` : "";
+        const popupHtml = `<div class="hydrant-popup-box"><strong>${escapeHtml(r["SIRA NO"] || "HİDRANT")} (${escapeHtml(normalizeShift(r["VARDİYA"]))} V)</strong>Durum: <b>${escapeHtml(r["DURUM"] || "-")}</b> • Basınç: <b>${escapeHtml(r["BASINC"] || "-")}</b><br/>${escapeHtml(r["ADRES"] || "")}${distTxt}<br/><button type="button" class="hydrant-popup-btn" onclick="navigateFromCurrentLocationToCoords(${coords.lat},${coords.lng})"><i class="fa-solid fa-route"></i> Yol Tarifi</button></div>`;
+        const marker = L.marker([coords.lat, coords.lng], { icon }).bindPopup(popupHtml).addTo(hydrantMarkersLayer);
+        hydrantMarkersByRow[r._rowIndex] = marker;
+        bounds.push([coords.lat, coords.lng]);
+      });
+      hydrantUserLayer.clearLayers();
+      if (userCurrentCoords) {
+        L.circleMarker([userCurrentCoords.lat, userCurrentCoords.lng], { radius: 8, color: "#ffffff", weight: 2, fillColor: "#2563eb", fillOpacity: 1 }).bindPopup("<b>Mevcut Konumunuz</b>").addTo(hydrantUserLayer);
+        bounds.push([userCurrentCoords.lat, userCurrentCoords.lng]);
+      }
+      if (bounds.length) {
+        try { hydrantMapInstance.fitBounds(bounds, { padding: [30, 30], maxZoom: 16 }); } catch (e) {}
+      }
+      setTimeout(() => hydrantMapInstance.invalidateSize(), 150);
+    }
+
+    function setHydrantStatusFilter(statusKey, btnEl) {
+      activeHydrantStatusFilter = statusKey;
+      document.querySelectorAll(".hydrant-filter-pill").forEach(p => p.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      initOrUpdateHydrantMap();
+    }
+
     function renderModuleWorkspace(moduleKey, prefillValues = null) {
       const cfg = MODULE_CONFIGS[moduleKey]; if (!cfg) return;
       const container = document.getElementById("module-workspace-content"), now = new Date();
@@ -1945,7 +2524,11 @@
         if (f.type === "readonly") controlHtml = `<input type="text" id="${domId}" class="java-input" value="${escapeHtml(val)}" readonly />`;
         else if (f.type === "date") controlHtml = `<input type="date" id="${domId}" class="java-input" value="${escapeHtml(toIsoDateInput(val))}" ${f.required ? "required" : ""} />`;
         else if (f.type === "time") controlHtml = `<input type="time" id="${domId}" class="java-input" value="${escapeHtml(normalizeTimeInput(val))}" ${f.required ? "required" : ""} />`;
-        else if (f.type === "location") controlHtml = `<div class="java-input-group"><input type="text" id="${domId}" class="java-input" value="${escapeHtml(val)}" placeholder="${escapeHtml(f.placeholder || "Enlem, Boylam")}" ${f.required ? "required" : ""} /><button type="button" class="j-btn j-btn-blue j-btn-sm" onclick="fetchHydrantLocationToInput('${domId}', this, false)"><i class="fa-solid fa-location-crosshairs"></i> Konum Çek</button></div>`;
+        else if (f.type === "location") controlHtml = `<div class="java-input-group"><input type="text" id="${domId}" class="java-input" value="${escapeHtml(val)}" placeholder="${escapeHtml(f.placeholder || "Enlem, Boylam")}" ${f.required ? "required" : ""} /><button type="button" class="j-btn j-btn-blue j-btn-sm" id="btn_loc_${domId}" onclick="fetchHydrantLocationToInput('${domId}', this, false)"><i class="fa-solid fa-location-crosshairs"></i> Konum Çek</button></div>`;
+        else if (f.type === "trainingDuration") {
+          const maxMin = Number(state.settings.maxTrainingMinutes || 45);
+          controlHtml = `<input type="text" id="${domId}" class="java-input" inputmode="numeric" value="${escapeHtml(val)}" placeholder="1-${maxMin} (otomatik dk)" oninput="handleTrainingDurationInput(this)" onblur="handleTrainingDurationBlur(this)" ${f.required ? "required" : ""} />`;
+        }
         else if (f.type === "textarea") controlHtml = `<textarea id="${domId}" class="java-textarea" ${f.required ? "required" : ""}>${escapeHtml(val)}</textarea>`;
         else if (f.type === "select") {
           let opts = f.options || [];
@@ -1972,6 +2555,23 @@
         ? `<select id="mod-shift-filter" class="java-select" onchange="filterModuleTable('${moduleKey}')"><option value="">Tüm Vardiyalar (A/B/C/D)</option><option value="TÜMÜ">TÜMÜ (Ortak)</option><option value="A">A Vardiya</option><option value="B">B Vardiya</option><option value="C">C Vardiya</option><option value="D">D Vardiya</option></select>`
         : (isAdminUser() ? `<select id="mod-shift-filter" class="java-select" onchange="filterModuleTable('${moduleKey}')"><option value="">Tüm Vardiyalar (Admin)</option><option value="A">A Vardiya</option><option value="B">B Vardiya</option><option value="C">C Vardiya</option><option value="D">D Vardiya</option></select>` : `<input type="text" class="java-input" value="${activeShift} Vardiyası" readonly />`);
 
+      const hydrantMapCardHtml = moduleKey === "Hidrant" ? `
+        <div class="java-card no-print">
+          <div class="java-card-header">
+            <div class="java-card-title"><i class="fa-solid fa-map-location-dot"></i> HİDRANT HARİTASI (${isAdminUser() ? "TÜM VARDİYALAR FİLTRELENEBİLİR" : activeShift + " VARDİYASI İZOLASYONU"})</div>
+            <button type="button" class="j-btn j-btn-blue j-btn-sm" onclick="fetchHydrantLocationToInput('jf_KONUM', this, false)"><i class="fa-solid fa-location-crosshairs"></i> Konumumu Güncelle</button>
+          </div>
+          <div class="hydrant-legend">
+            <button type="button" class="hydrant-filter-pill active" onclick="setHydrantStatusFilter('ALL', this)"><span class="hydrant-dot" style="background:#0f172a;"></span> Tümü</button>
+            <button type="button" class="hydrant-filter-pill" onclick="setHydrantStatusFilter('Faal', this)"><span class="hydrant-dot" style="background:#16a34a;"></span> Faal</button>
+            <button type="button" class="hydrant-filter-pill" onclick="setHydrantStatusFilter('Gayrifaal', this)"><span class="hydrant-dot" style="background:#dc2626;"></span> Gayrifaal</button>
+            <button type="button" class="hydrant-filter-pill" onclick="setHydrantStatusFilter('Bakım gerekli', this)"><span class="hydrant-dot" style="background:#d97706;"></span> Bakım Gerekli</button>
+            <button type="button" class="hydrant-filter-pill" onclick="setHydrantStatusFilter('Peyzaj', this)"><span class="hydrant-dot" style="background:#0d9488;"></span> Peyzaj</button>
+          </div>
+          <div id="hydrant-map-container"></div>
+        </div>
+      ` : "";
+
       container.innerHTML = `
         <div class="java-card no-print">
           <div class="java-card-header">
@@ -1988,6 +2588,7 @@
             </div>
           </form>
         </div>
+        ${hydrantMapCardHtml}
         <div class="java-card" id="printableModuleSection">
           <div class="java-card-header">
             <div class="java-card-title"><i class="fa-solid fa-table-list"></i> KAYITLI VERİLER (<span id="mod-record-count">${records.length}</span>)</div>
@@ -2008,6 +2609,10 @@
         </div>
       `;
       renderModuleTableRows(moduleKey, records);
+      if (moduleKey === "Hidrant") {
+        initOrUpdateHydrantMap();
+        fetchHydrantLocationToInput("jf_KONUM", document.getElementById("btn_loc_jf_KONUM"), true);
+      }
     }
 
     function getFilteredModuleRecords(moduleKey) {
@@ -2030,6 +2635,7 @@
       if (!rows.length) { tbody.innerHTML = `<tr><td colspan="${cfg.columns.length + 2}" style="text-align:center;color:#64748b;padding:16px;">Kayıt bulunamadı.</td></tr>`; return; }
       tbody.innerHTML = rows.map((r, idx) => {
         const rowIndex = r._rowIndex;
+        const rowShift = normalizeShift(r["VARDİYA"] || r.vardiya || activeShift);
         const cellsHtml = cfg.columns.map(c => {
           const raw = r[c] ?? "";
           if (c === "VARDİYA") return `<td><strong>${escapeHtml(String(raw || "A").toUpperCase().trim() === "TÜMÜ" ? "TÜMÜ" : normalizeShift(raw))}</strong></td>`;
@@ -2039,11 +2645,15 @@
           if (c === "SUNUM LİNKİ") { const safeUrl = normalizeExternalUrl(raw); if (safeUrl) return `<td><a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="j-btn j-btn-blue j-btn-sm">Sunumu Aç</a></td>`; }
           return `<td>${escapeHtml(raw)}</td>`;
         }).join("");
-        return `<tr><td>${idx + 1}</td>${cellsHtml}<td class="no-print" style="white-space:nowrap;"><button type="button" class="j-btn j-btn-amber j-btn-sm" onclick="startEditModuleRecord('${moduleKey}', ${rowIndex})">Düzenle</button> <button type="button" class="j-btn j-btn-red j-btn-sm" onclick="deleteModuleRecord('${moduleKey}', ${rowIndex})">Sil</button></td></tr>`;
+        return `<tr><td>${idx + 1}</td>${cellsHtml}<td class="no-print" style="white-space:nowrap;"><button type="button" class="j-btn j-btn-amber j-btn-sm" onclick="startEditModuleRecord('${moduleKey}', ${rowIndex}, '${rowShift}')">Düzenle</button> <button type="button" class="j-btn j-btn-red j-btn-sm" onclick="deleteModuleRecord('${moduleKey}', ${rowIndex}, '${rowShift}')">Sil</button></td></tr>`;
       }).join("");
     }
 
-    function filterModuleTable(moduleKey) { renderModuleTableRows(moduleKey, getFilteredModuleRecords(moduleKey)); }
+    function filterModuleTable(moduleKey) {
+      const filtered = getFilteredModuleRecords(moduleKey);
+      renderModuleTableRows(moduleKey, filtered);
+      if (moduleKey === "Hidrant") initOrUpdateHydrantMap();
+    }
 
     function collectModuleFormData(moduleKey) {
       const cfg = MODULE_CONFIGS[moduleKey], obj = {};
@@ -2051,6 +2661,12 @@
         const domId = "jf_" + f.id.replace(/[^a-zA-Z0-9]/g, "_"), el = document.getElementById(domId);
         if (f.type === "checkboxes") obj[f.id] = Array.from(document.querySelectorAll(`.jchk_${domId}:checked`)).map(c => c.value).join(", ");
         else if (f.type === "date") obj[f.id] = el && el.value ? normalizeDateInput(el.value) : "";
+        else if (f.type === "trainingDuration") {
+          const maxMin = Number(state.settings.maxTrainingMinutes || 45);
+          let n = parseInt((el?.value || "0").replace(/\D/g, ""), 10) || 1;
+          if (n > maxMin) n = maxMin;
+          obj[f.id] = `${n} dk`;
+        }
         else if (f.id === "VARDİYA" && !f.globalModule && !isAdminUser()) obj[f.id] = activeShift;
         else obj[f.id] = el ? el.value.trim() : "";
       });
@@ -2060,7 +2676,15 @@
 
     async function saveModuleRecord(ev, moduleKey) {
       ev.preventDefault(); const cfg = MODULE_CONFIGS[moduleKey], data = collectModuleFormData(moduleKey);
-      if (moduleKey === "Egitimler" && editingRecordRowIndex === null) { requestProtectedAction("Eğitim Kaydı Şifresi", async () => { await commitModuleRecord(moduleKey, cfg, data); }); return; }
+      const targetShift = data["VARDİYA"] === "TÜMÜ" ? activeShift : normalizeShift(data["VARDİYA"]);
+      if (editingRecordRowIndex !== null) {
+        requestProtectedAction("Kayıt Güncelleme Şifresi", async () => { await commitModuleRecord(moduleKey, cfg, data); }, targetShift);
+        return;
+      }
+      if (moduleKey === "Egitimler") {
+        requestProtectedAction("Eğitim Kaydı Şifresi", async () => { await commitModuleRecord(moduleKey, cfg, data); }, targetShift);
+        return;
+      }
       await commitModuleRecord(moduleKey, cfg, data);
     }
     async function commitModuleRecord(moduleKey, cfg, data) {
@@ -2073,13 +2697,13 @@
       const res = await apiPost({ action: "addRecord", sheet: moduleKey, data, vardiya: data["VARDİYA"] });
       if (res && res.ok) applyServerData(res); renderModuleWorkspace(moduleKey); alert("Kayıt başarıyla eklendi!");
     }
-    function startEditModuleRecord(moduleKey, rowIndex) { requestProtectedAction("Kayıt Düzenleme Şifresi", () => { editingRecordRowIndex = Number(rowIndex); renderModuleWorkspace(moduleKey); document.getElementById("javaModuleForm")?.scrollIntoView({ behavior: "smooth", block: "start" }); }); }
+    function startEditModuleRecord(moduleKey, rowIndex, rowShift = null) { requestProtectedAction("Kayıt Düzenleme Şifresi", () => { editingRecordRowIndex = Number(rowIndex); renderModuleWorkspace(moduleKey); document.getElementById("javaModuleForm")?.scrollIntoView({ behavior: "smooth", block: "start" }); }, rowShift || activeShift); }
     function cancelEditRecord(moduleKey) { editingRecordRowIndex = null; renderModuleWorkspace(moduleKey); }
     function resetModuleForm(moduleKey) { editingRecordRowIndex = null; renderModuleWorkspace(moduleKey); }
-    function deleteModuleRecord(moduleKey, rowIndex) { requestProtectedAction("Kayıt Silme Şifresi", async () => { const res = await apiPost({ action: "deleteRecord", sheet: moduleKey, rowIndex: Number(rowIndex) }); if (res && res.ok) applyServerData(res); if (Number(editingRecordRowIndex) === Number(rowIndex)) editingRecordRowIndex = null; renderModuleWorkspace(moduleKey); }); }
-    function exportModuleExcel(moduleKey) { requestProtectedAction("Excel İndirme Şifresi", () => { const cfg = MODULE_CONFIGS[moduleKey], rows = getFilteredModuleRecords(moduleKey); const data = rows.map((r, i) => { const item = { "#": i + 1 }; cfg.columns.forEach(c => { item[c] = isDateColumnName(c) && r[c] ? normalizeDateInput(r[c]) : (r[c] ?? ""); }); return item; }); const ws = XLSX.utils.json_to_sheet(data), wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, moduleKey); XLSX.writeFile(wb, `${moduleKey}_${activeShift}_Vardiya_${formatDateTR(new Date()).replace(/\./g, "-")}.xlsx`); }); }
-    function exportModulePdf(moduleKey) { requestProtectedAction("PDF Çıktı Şifresi", () => { renderModuleTableRows(moduleKey, getFilteredModuleRecords(moduleKey)); setTimeout(() => window.print(), 180); }); }
-    function sendModuleEmail(moduleKey) { requestProtectedAction("Mail Gönderme Şifresi", () => { const cfg = MODULE_CONFIGS[moduleKey], rows = getFilteredModuleRecords(moduleKey); const lines = rows.slice(0, 25).map((r, i) => `${i + 1}. ` + cfg.columns.map(c => `${c}: ${r[c] || "-"}`).join(" | ")); window.location.href = `mailto:${encodeURIComponent(state.settings.adminEmail || ADMIN_EMAIL)}?subject=${encodeURIComponent(`${cfg.title} - ${activeShift} Vardiyası`)}&body=${encodeURIComponent(lines.join("\n"))}`; }); }
+    function deleteModuleRecord(moduleKey, rowIndex, rowShift = null) { requestProtectedAction("Kayıt Silme Şifresi", async () => { const res = await apiPost({ action: "deleteRecord", sheet: moduleKey, rowIndex: Number(rowIndex) }); if (res && res.ok) applyServerData(res); if (Number(editingRecordRowIndex) === Number(rowIndex)) editingRecordRowIndex = null; renderModuleWorkspace(moduleKey); }, rowShift || activeShift); }
+    function exportModuleExcel(moduleKey) { requestProtectedAction("Excel İndirme Şifresi", () => { const cfg = MODULE_CONFIGS[moduleKey], rows = getFilteredModuleRecords(moduleKey); const data = rows.map((r, i) => { const item = { "#": i + 1 }; cfg.columns.forEach(c => { item[c] = isDateColumnName(c) && r[c] ? normalizeDateInput(r[c]) : (r[c] ?? ""); }); return item; }); const ws = XLSX.utils.json_to_sheet(data), wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, moduleKey); XLSX.writeFile(wb, `${moduleKey}_${activeShift}_Vardiya_${formatDateTR(new Date()).replace(/\./g, "-")}.xlsx`); }, activeShift); }
+    function exportModulePdf(moduleKey) { requestProtectedAction("PDF Çıktı Şifresi", () => { renderModuleTableRows(moduleKey, getFilteredModuleRecords(moduleKey)); setTimeout(() => window.print(), 180); }, activeShift); }
+    function sendModuleEmail(moduleKey) { requestProtectedAction("Mail Gönderme Şifresi", () => { const cfg = MODULE_CONFIGS[moduleKey], rows = getFilteredModuleRecords(moduleKey); const lines = rows.slice(0, 25).map((r, i) => `${i + 1}. ` + cfg.columns.map(c => `${c}: ${r[c] || "-"}`).join(" | ")); window.location.href = `mailto:${encodeURIComponent(state.settings.adminEmail || "personelegitmeni@gmail.com")}?subject=${encodeURIComponent(`${cfg.title} - ${activeShift} Vardiyası`)}&body=${encodeURIComponent(lines.join("\n"))}`; }, activeShift); }
   </script>
 </body>
 </html>
