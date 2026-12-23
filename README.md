@@ -1401,7 +1401,7 @@
     </main>
   </div>
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz2blZZTRZMxsNS2sMG2HWwwonaEQnQLScfP45DDfS3vC_lxaGRDb9ibAzw2qh8vT-76A/exec";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxNd9D1CpzPdLT6kSJY0WBap2R4ezeb62CXGB6jYmE-rxhoo34tVb3MhWIC4NmLY2HxoQ/exec";
     const GUEST_PORTAL_URL = "https://personelegitmeni-coder.github.io/misafir/";
     const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
     const ADMIN_IDLE_TIMEOUT_MS = 2 * 60 * 1000;
