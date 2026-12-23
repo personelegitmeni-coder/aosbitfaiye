@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
@@ -39,7 +40,6 @@
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 999px; }
@@ -102,7 +102,7 @@
       inset: 0;
       background: radial-gradient(circle at top right, #7f1d1d 0%, #0f172a 68%);
       z-index: 9999;
-      display: none;
+      display: flex;
       align-items: center;
       justify-content: center;
       padding: calc(18px + var(--safe-top)) calc(18px + var(--safe-right)) calc(18px + var(--safe-bottom)) calc(18px + var(--safe-left));
@@ -738,15 +738,61 @@
 
     @media print {
       @page { size: A4 landscape; margin: 10mm; }
-      body, html { overflow: visible !important; height: auto !important; background: #ffffff !important; }
-      body * { visibility: hidden !important; }
-      #printableModuleSection, #printableModuleSection * { visibility: visible !important; }
-      #printableModuleSection { position: static !important; display: block !important; width: 100% !important; max-width: 100% !important; height: auto !important; overflow: visible !important; box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; background: #ffffff !important; }
-      .no-print, #printableModuleSection .no-print { display: none !important; }
-      .data-table-wrap { overflow: visible !important; border: none !important; }
-      table.records-table { width: 100% !important; font-size: 9pt !important; border-collapse: collapse !important; }
-      table.records-table th, table.records-table td { border: 1px solid #334155 !important; padding: 4px 5px !important; color: #000000 !important; background: #ffffff !important; }
-      table.records-table th { background: #e2e8f0 !important; }
+      html, body {
+        width: auto !important;
+        height: auto !important;
+        overflow: visible !important;
+        position: static !important;
+        background: #ffffff !important;
+      }
+      .app-shell,
+      .sidebar,
+      .top-bar,
+      #top-announcement-banner,
+      #portal-lock-screen,
+      #exit-fullscreen-btn,
+      .modal-backdrop,
+      #image-lightbox,
+      .no-print {
+        display: none !important;
+      }
+      #print-export-stage {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .print-sheet-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+      }
+      .print-sheet-header h1 { font-size: 14pt; font-weight: 900; color: #0f172a; }
+      .print-sheet-meta { font-size: 9pt; color: #334155; text-align: right; }
+      .print-sheet-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-size: 8.5pt !important;
+        table-layout: auto;
+      }
+      .print-sheet-table th,
+      .print-sheet-table td {
+        border: 1px solid #334155 !important;
+        padding: 4px 6px !important;
+        color: #000000 !important;
+        background: #ffffff !important;
+        word-break: break-word;
+        vertical-align: top;
+      }
+      .print-sheet-table th {
+        background: #e2e8f0 !important;
+        font-weight: 800 !important;
+      }
+      .print-sheet-table tr { break-inside: avoid; page-break-inside: avoid; }
     }
   </style>
 </head>
@@ -866,7 +912,6 @@
         </div>
       </div>
       <nav class="nav-menu" id="nav-menu"></nav>
-
       <div class="sidebar-footer">
         <a href="tel:05323943946" id="sidebar-amir-call-link" class="call-btn" title="Murat Amiri Ara">
           <i class="fa-solid fa-phone-volume"></i> <span class="btn-text">Murat Amiri Ara</span>
@@ -1400,13 +1445,13 @@
       </div>
     </main>
   </div>
+  <div id="print-export-stage" style="display:none;"></div>
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxNd9D1CpzPdLT6kSJY0WBap2R4ezeb62CXGB6jYmE-rxhoo34tVb3MhWIC4NmLY2HxoQ/exec";
     const GUEST_PORTAL_URL = "https://personelegitmeni-coder.github.io/misafir/";
     const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
     const ADMIN_IDLE_TIMEOUT_MS = 2 * 60 * 1000;
     const SHIFTS = ["A", "B", "C", "D"];
-
     const DEFAULT_CABINETS = [
       "KUPA İÇİ", "SOL ÖN", "SOL ORTA", "SOL ALT", "SOL ARKA",
       "POMPA KISMI", "SAĞ ARKA", "SAĞ ALT", "SAĞ ORTA", "SAĞ ÖN", "ARAÇ ÜSTÜ"
@@ -1598,6 +1643,19 @@
     function escapeHtml(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); }
     function normalizeTrCompare(str) { return String(str || "").replace(/İ/g, "i").replace(/I/g, "ı").replace(/Ş/g, "ş").replace(/Ğ/g, "ğ").replace(/Ü/g, "ü").replace(/Ö/g, "ö").replace(/Ç/g, "ç").toLowerCase().trim().replace(/\s+/g, " "); }
     function isPersonHidden(p) { if (!p) return false; if (p.gizli === true || p.gizli === 1 || String(p.gizli || "").toUpperCase() === "GİZLİ" || String(p.gizli || "").toUpperCase() === "EVET") return true; return String(p.durum || "").toUpperCase() === "GİZLİ"; }
+
+    function getLoggedInPersonnelName() {
+      const sessionTc = String(currentSessionUser.tc || "").replace(/\D/g, "").trim();
+      if (sessionTc) {
+        const matched = (state.personnel || []).find(
+          p => String(p.tc || "").replace(/\D/g, "").trim() === sessionTc
+        );
+        if (matched && matched.adSoyad) return String(matched.adSoyad).trim();
+      }
+      const nm = String(currentSessionUser.name || "").trim();
+      if (nm && nm !== "Misafir") return nm;
+      return "";
+    }
 
     function parseDefinitionList(key, fallbackArr) {
       const raw = state.definitions && state.definitions[key];
@@ -1950,6 +2008,7 @@
         currentSessionUser = { tc: valid8h.tc, name: valid8h.name || valid8h.tc, shift: activeShift, role: valid8h.role || "USER", allowedTabs: valid8h.allowedTabs || ["ALL"] };
         if (valid8h.role === "ADMIN") isAdminAuthenticated = true;
         sessionStorage.setItem("portal_unlocked", "true");
+        document.getElementById("portal-lock-screen").style.display = "none";
       }
       applyShiftUI(); renderMenu(); renderHomeCards(); renderEmergencyPhonesList(); renderAdminNewPersonnelTabs(); openTabByKey("ANA EKRAN", true);
       await syncAllFromSheet(false);
@@ -2733,9 +2792,22 @@
       if (moduleKey === "Firmalar" || isAdminUser()) return list;
       return list.filter(r => { const rawV = String(r["VARDİYA"] || r.vardiya || "A").toUpperCase().trim(); return rawV === "TÜMÜ" || normalizeShift(rawV) === activeShift; });
     }
+    function getSeqStorageKey(moduleKey) {
+      return `portal_max_seq_${moduleKey}`;
+    }
     function getNextSequentialNo(moduleKey, prefix) {
-      const rows = state.modules[moduleKey] || []; let maxNum = 0;
-      rows.forEach(r => { const m = String(r["SIRA NO"] || "").match(/(\d+)$/); if (m) { const n = parseInt(m[1], 10); if (n > maxNum) maxNum = n; } });
+      const rows = state.modules[moduleKey] || [];
+      let maxNum = 0;
+      rows.forEach(r => {
+        const m = String(r["SIRA NO"] || "").match(/(\d+)$/);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (n > maxNum) maxNum = n;
+        }
+      });
+      const savedMax = parseInt(localStorage.getItem(getSeqStorageKey(moduleKey)) || "0", 10);
+      if (!isNaN(savedMax) && savedMax > maxNum) maxNum = savedMax;
+      localStorage.setItem(getSeqStorageKey(moduleKey), String(maxNum));
       return `${prefix}-${String(maxNum + 1).padStart(4, "0")}`;
     }
 
@@ -2748,8 +2820,18 @@
         return;
       }
       try {
+        if (hydrantMapInstance && hydrantMapInstance.getContainer() !== mapEl) {
+          if (hydrantResizeObserver) {
+            hydrantResizeObserver.disconnect();
+            hydrantResizeObserver = null;
+          }
+          hydrantMapInstance.remove();
+          hydrantMapInstance = null;
+          hydrantMarkersLayer = null;
+          hydrantUserLayer = null;
+        }
         if (!hydrantMapInstance) {
-          hydrantMapInstance = L.map("hydrant-map-container", { preferCanvas: true }).setView([37.0715, 35.4210], 13);
+          hydrantMapInstance = L.map(mapEl, { preferCanvas: true }).setView([37.0715, 35.4210], 13);
           const tileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap", maxZoom: 19 });
           tileLayer.on("tileerror", () => {
             try { hydrantMapInstance.invalidateSize(); } catch (e) {}
@@ -2758,7 +2840,6 @@
           hydrantMarkersLayer = L.layerGroup().addTo(hydrantMapInstance);
           hydrantUserLayer = L.layerGroup().addTo(hydrantMapInstance);
           if (typeof ResizeObserver !== "undefined") {
-            if (hydrantResizeObserver) hydrantResizeObserver.disconnect();
             hydrantResizeObserver = new ResizeObserver(() => {
               if (hydrantMapInstance && activeModuleKey === "Hidrant") {
                 try { hydrantMapInstance.invalidateSize({ animate: false }); } catch (e) {}
@@ -2825,176 +2906,273 @@
         const domId = "jf_" + f.id.replace(/[^a-zA-Z0-9]/g, "_");
         let val = "";
         if (prefillValues && prefillValues[f.id] !== undefined) val = prefillValues[f.id];
-        else if (isEditing && existingRow && existingRow[f.id] !== undefined) val = existingRow[f.id];
+        else if (existingRow && existingRow[f.id] !== undefined) val = existingRow[f.id];
         else if (f.id === "SIRA NO") val = nextSerial;
-        else if (f.defaultShift) val = activeShift;
         else if (f.defaultValue !== undefined) val = f.defaultValue;
+        else if (f.defaultShift) val = activeShift;
         else if (f.type === "date" && !f.allowEmpty) val = formatDateTR(now);
-        else if (f.type === "time") val = formatTimeTR(now);
-
-        let controlHtml = "";
-        if (f.type === "readonly") controlHtml = `<input type="text" id="${domId}" class="java-input" value="${escapeHtml(val)}" readonly />`;
-        else if (f.type === "date") controlHtml = `<input type="date" id="${domId}" class="java-input" value="${escapeHtml(toIsoDateInput(val))}" ${f.required ? "required" : ""} />`;
-        else if (f.type === "time") controlHtml = `<input type="time" id="${domId}" class="java-input" value="${escapeHtml(normalizeTimeInput(val))}" ${f.required ? "required" : ""} />`;
-        else if (f.type === "location") controlHtml = `<div class="java-input-group"><input type="text" id="${domId}" class="java-input" value="${escapeHtml(val)}" placeholder="${escapeHtml(f.placeholder || "Enlem, Boylam")}" ${f.required ? "required" : ""} /><button type="button" class="j-btn j-btn-blue j-btn-sm" id="btn_loc_${domId}" onclick="fetchHydrantLocationToInput('${domId}', this, false)"><i class="fa-solid fa-location-crosshairs"></i> Konum Çek</button><button type="button" class="j-btn j-btn-amber j-btn-sm" onclick="openLocationPickerModal('${domId}')"><i class="fa-solid fa-map-pin"></i> Haritada Seç</button></div>`;
-        else if (f.type === "trainingDuration") {
-          const maxMin = Number(state.settings.maxTrainingMinutes || 45);
-          controlHtml = `<input type="text" id="${domId}" class="java-input" inputmode="numeric" value="${escapeHtml(val)}" placeholder="1-${maxMin} (otomatik dk)" oninput="handleTrainingDurationInput(this)" onblur="handleTrainingDurationBlur(this)" ${f.required ? "required" : ""} />`;
+        else if (f.type === "time" && !f.allowEmpty) val = formatTimeTR(now);
+        else if (f.source === "personnel" && f.type === "select" && !f.allowEmpty) {
+          const loggedName = getLoggedInPersonnelName();
+          if (loggedName && personnelNames.includes(loggedName)) val = loggedName;
         }
-        else if (f.type === "select") {
-          let opts = f.options || [];
-          if (f.source === "personnel") opts = personnelNames;
-          if (f.source === "vehicles") opts = vehiclePlates;
-          const isShiftField = (f.id === "VARDİYA" && !f.globalModule && !isAdminUser());
-          const effectiveVal = isShiftField ? activeShift : val;
-          const optHtml = (f.allowEmpty ? `<option value="">-- Seçiniz (İsteğe Bağlı) --</option>` : `<option value="">-- Seçiniz --</option>`) + opts.map(o => `<option value="${escapeHtml(o)}" ${String(o) === String(effectiveVal) ? "selected" : ""}>${escapeHtml(o)}</option>`).join("");
-          controlHtml = `<select id="${domId}" class="java-select" ${f.required ? "required" : ""} ${isShiftField ? "disabled" : ""}>${optHtml}</select>`;
-        } else if (f.type === "checkboxes") {
-          const selectedArr = String(val || "").split(",").map(s => s.trim()).filter(Boolean);
-          controlHtml = `<div class="checkbox-grid">` + personnelNames.map(p => `<label class="chk-item"><input type="checkbox" class="jchk_${domId}" value="${escapeHtml(p)}" ${selectedArr.includes(p) ? "checked" : ""} /><span>${escapeHtml(p)}</span></label>`).join("") + `</div>`;
-        } else if (f.type === "textarea") controlHtml = `<textarea id="${domId}" class="java-textarea" ${f.required ? "required" : ""}>${escapeHtml(val)}</textarea>`;
-        else {
-          const dlId = f.datalist === "companies" ? "dl_registered_companies" : "";
-          const dlAttr = dlId ? `list="${dlId}"` : "";
-          const onInp = f.onInputFn ? `oninput="${f.onInputFn}"` : "";
-          controlHtml = `<input type="${f.type === "number" ? "number" : "text"}" id="${domId}" class="java-input" value="${escapeHtml(val)}" placeholder="${escapeHtml(f.placeholder || "")}" ${dlAttr} ${onInp} ${f.required ? "required" : ""} />`;
-          if (dlId) {
-            const firms = Array.from(new Set((state.modules.Firmalar || []).map(r => String(r["FİRMA ADI"] || "").trim()).filter(Boolean)));
-            controlHtml += `<datalist id="${dlId}">${firms.map(nm => `<option value="${escapeHtml(nm)}"></option>`).join("")}</datalist>`;
-          }
+        const spanClass = f.span2 ? "java-field span-2" : "java-field", reqMark = f.required ? ' <span style="color:#dc2626;">*</span>' : "";
+        if (f.type === "readonly") return `<div class="${spanClass}"><label class="java-label">${escapeHtml(f.label)}</label><input type="text" id="${domId}" class="java-input" value="${escapeHtml(val)}" readonly /></div>`;
+        if (f.type === "date") return `<div class="${spanClass}"><label class="java-label">${escapeHtml(f.label)}${reqMark}</label><input type="date" id="${domId}" class="java-input" value="${escapeHtml(toIsoDateInput(val))}" /></div>`;
+        if (f.type === "time") return `<div class="${spanClass}"><label class="java-label">${escapeHtml(f.label)}${reqMark}</label><input type="time" id="${domId}" class="java-input" value="${escapeHtml(normalizeTimeInput(val))}" /></div>`;
+        if (f.type === "number") return `<div class="${spanClass}"><label class="java-label">${escapeHtml(f.label)}${reqMark}</label><input type="number" id="${domId}" class="java-input" min="0" value="${escapeHtml(val)}" /></div>`;
+        if (f.type === "trainingDuration") { const rawNum = String(val || "").replace(/\D/g, ""); return `<div class="${spanClass}"><label class="java-label">${escapeHtml(f.label)}${reqMark}</label><input type="text" id="${domId}" class="java-input" inputmode="numeric" value="${escapeHtml(rawNum ? rawNum + " dk" : "")}" placeholder="${escapeHtml(f.placeholder || "Örn: 30")}" oninput="handleTrainingDurationInput(this)" onblur="handleTrainingDurationBlur(this)" /></div>`; }
+        if (f.type === "location") return `<div class="${spanClass}"><label class="java-label">${escapeHtml(f.label)}${reqMark}</label><div class="java-input-group"><input type="text" id="${domId}" class="java-input" value="${escapeHtml(val)}" placeholder="${escapeHtml(f.placeholder || "")}" /><button type="button" class="j-btn j-btn-blue j-btn-sm" onclick="fetchHydrantLocationToInput('${domId}', this, false)"><i class="fa-solid fa-location-crosshairs"></i> Konum Çek</button><button type="button" class="j-btn j-btn-amber j-btn-sm" onclick="openLocationPickerModal('${domId}')"><i class="fa-solid fa-map-pin"></i> Haritadan Seç</button></div></div>`;
+        if (f.type === "textarea") return `<div class="${spanClass}"><label class="java-label">${escapeHtml(f.label)}${reqMark}</label><textarea id="${domId}" class="java-textarea">${escapeHtml(val)}</textarea></div>`;
+        if (f.type === "select") {
+          let opts = f.options ? f.options.slice() : [];
+          if (f.source === "personnel") opts = personnelNames.slice();
+          if (f.source === "vehicles") opts = vehiclePlates.slice();
+          if (val && !opts.includes(val)) opts.unshift(val);
+          const isLockedShift = (f.id === "VARDİYA" && !isGlobalModule && !isAdminUser());
+          const emptyOpt = f.allowEmpty ? `<option value="">-- Seçiniz (Opsiyonel) --</option>` : `<option value="">-- Seçiniz --</option>`;
+          return `<div class="${spanClass}"><label class="java-label">${escapeHtml(f.label)}${reqMark}</label><select id="${domId}" class="java-select" ${isLockedShift ? "disabled" : ""}>${emptyOpt}${opts.map(o => `<option value="${escapeHtml(o)}" ${String(o) === String(val) ? "selected" : ""}>${escapeHtml(o)}</option>`).join("")}</select></div>`;
         }
-        return `<div class="${f.span2 ? "java-field span-2" : "java-field"}"><label class="java-label" for="${domId}">${escapeHtml(f.label)}</label>${controlHtml}</div>`;
+        if (f.type === "checkboxes") {
+          const selectedArr = Array.isArray(val) ? val : String(val || "").split(",").map(s => s.trim()).filter(Boolean);
+          const allNames = Array.from(new Set(personnelNames.concat(selectedArr)));
+          return `<div class="${spanClass}"><label class="java-label">${escapeHtml(f.label)}${reqMark}</label><div class="checkbox-grid">${allNames.map(name => `<label class="chk-item"><input type="checkbox" class="jchk_${domId}" value="${escapeHtml(name)}" ${selectedArr.includes(name) ? "checked" : ""} /><span>${escapeHtml(name)}</span></label>`).join("")}</div></div>`;
+        }
+        const dlId = f.datalist === "companies" ? "dl_registered_companies" : "";
+        const dlHtml = dlId ? `<datalist id="${dlId}">${(state.modules.Firmalar || []).map(c => `<option value="${escapeHtml(c["FİRMA ADI"] || "")}">${escapeHtml(c["ADRES"] || "")}</option>`).join("")}</datalist>` : "";
+        const onInp = f.onInputFn ? ` oninput="${f.onInputFn}"` : "";
+        return `<div class="${spanClass}"><label class="java-label">${escapeHtml(f.label)}${reqMark}</label><input type="text" id="${domId}" class="java-input" value="${escapeHtml(val)}" placeholder="${escapeHtml(f.placeholder || "")}" ${dlId ? `list="${dlId}"` : ""}${onInp} />${dlHtml}</div>`;
       }).join("");
 
-      const filterSet = new Set();
-      getShiftScopedRecords(moduleKey).forEach(r => { const fv = String(r[cfg.filterCol] || "").trim(); if (fv) filterSet.add(fv); });
-      const filterOptsHtml = `<option value="">${escapeHtml(cfg.filterLabel)}</option>` + Array.from(filterSet).sort().map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+      const filterVals = Array.from(new Set(getShiftScopedRecords(moduleKey).map(r => r[cfg.filterCol]).filter(Boolean)));
+      const mapSectionHtml = moduleKey === "Hidrant" ? `<div class="java-card"><div class="java-card-header"><div class="java-card-title"><i class="fa-solid fa-map-location-dot"></i> HİDRANT HARİTASI (DURUM RENKLİ PİNLER)</div><button type="button" class="j-btn j-btn-blue j-btn-sm" onclick="fetchHydrantLocationToInput('jf_KONUM', this, false)"><i class="fa-solid fa-location-crosshairs"></i> GPS Konumumu Göster</button></div><div class="hydrant-legend"><button type="button" class="hydrant-filter-pill active" onclick="setHydrantStatusFilter('ALL', this)"><span class="hydrant-dot" style="background:#0f172a;"></span> Tümü</button><button type="button" class="hydrant-filter-pill" onclick="setHydrantStatusFilter('Faal', this)"><span class="hydrant-dot" style="background:#16a34a;"></span> Faal</button><button type="button" class="hydrant-filter-pill" onclick="setHydrantStatusFilter('Gayrifaal', this)"><span class="hydrant-dot" style="background:#dc2626;"></span> Gayrifaal</button><button type="button" class="hydrant-filter-pill" onclick="setHydrantStatusFilter('Bakım gerekli', this)"><span class="hydrant-dot" style="background:#d97706;"></span> Bakım gerekli</button><button type="button" class="hydrant-filter-pill" onclick="setHydrantStatusFilter('Peyzaj', this)"><span class="hydrant-dot" style="background:#0d9488;"></span> Peyzaj</button><button type="button" class="hydrant-filter-pill" onclick="setHydrantStatusFilter('Kontrol edilemedi', this)"><span class="hydrant-dot" style="background:#475569;"></span> Kontrol edilemedi</button></div><div id="hydrant-map-container"></div></div>` : "";
+      const shiftFilterHtml = (isAdminUser() && !isGlobalModule) ? `<select id="j_shift_filter" class="java-select" onchange="renderModuleTable('${moduleKey}')"><option value="">Tüm Vardiyalar</option><option value="A">A Vardiyası</option><option value="B">B Vardiyası</option><option value="C">C Vardiyası</option><option value="D">D Vardiyası</option></select>` : "";
 
-      const mapSectionHtml = moduleKey === "Hidrant" ? `<div class="java-card"><div class="java-card-header"><div class="java-card-title"><i class="fa-solid fa-map-location-dot"></i> HİDRANT HARİTASI & DURUM FİLTRELERİ</div><button type="button" class="j-btn j-btn-blue j-btn-sm" onclick="fetchHydrantLocationToInput('jf_KONUM', this, false)"><i class="fa-solid fa-location-crosshairs"></i> Konumumu Bul</button></div><div class="hydrant-legend"><button type="button" class="hydrant-filter-pill active" onclick="setHydrantStatusFilter('ALL', this)"><span class="hydrant-dot" style="background:#0f172a;"></span> Tümü</button><button type="button" class="hydrant-filter-pill" onclick="setHydrantStatusFilter('Faal', this)"><span class="hydrant-dot" style="background:#16a34a;"></span> Faal</button><button type="button" class="hydrant-filter-pill" onclick="setHydrantStatusFilter('Gayrifaal', this)"><span class="hydrant-dot" style="background:#dc2626;"></span> Gayrifaal</button><button type="button" class="hydrant-filter-pill" onclick="setHydrantStatusFilter('Bakım gerekli', this)"><span class="hydrant-dot" style="background:#d97706;"></span> Bakım gerekli</button><button type="button" class="hydrant-filter-pill" onclick="setHydrantStatusFilter('Peyzaj', this)"><span class="hydrant-dot" style="background:#0d9488;"></span> Peyzaj</button><button type="button" class="hydrant-filter-pill" onclick="setHydrantStatusFilter('Kontrol edilemedi', this)"><span class="hydrant-dot" style="background:#475569;"></span> Kontrol edilemedi</button></div><div id="hydrant-map-container"></div></div>` : "";
-
-      container.innerHTML = `<div class="java-card no-print"><div class="java-card-header"><div class="java-card-title"><i class="fa-solid fa-pen-to-square"></i> ${escapeHtml(cfg.title)} • ${isGlobalModule ? "TÜM VARDİYALAR" : activeShift + " VARDİYASI"}</div><span style="font-size:11.5px;font-weight:800;color:#dc2626;">Sıra No: ${escapeHtml(nextSerial)}</span></div><form id="javaModuleForm" onsubmit="submitModuleForm(event, '${moduleKey}')"><div class="java-form-grid">${fieldsHtml}</div><div class="btn-row-java"><button type="submit" class="j-btn j-btn-red"><i class="fa-solid fa-floppy-disk"></i> ${isEditing ? "Kaydı Güncelle" : "Kaydet"}</button>${isEditing ? `<button type="button" class="j-btn j-btn-light" onclick="cancelModuleEdit('${moduleKey}')">İptal</button>` : ""}<button type="button" class="j-btn j-btn-light" onclick="renderModuleWorkspace('${moduleKey}')">Formu Temizle</button></div></form></div>${mapSectionHtml}<div class="java-card" id="printableModuleSection"><div class="java-card-header"><div class="java-card-title"><i class="fa-solid fa-table"></i> KAYIT LİSTESİ (${escapeHtml(cfg.title)})</div><div class="btn-row-java no-print" style="margin-top:0;"><button type="button" class="j-btn j-btn-green j-btn-sm" onclick="exportModuleExcelProtected('${moduleKey}')"><i class="fa-solid fa-file-excel"></i> Excel İndir</button><button type="button" class="j-btn j-btn-dark j-btn-sm" onclick="printModulePdfProtected('${moduleKey}')"><i class="fa-solid fa-file-pdf"></i> PDF / Yazdır</button></div></div><div class="filter-bar-java no-print"><input type="text" id="jFilterSearch" class="java-input" placeholder="Tabloda ara..." oninput="renderModuleTableRows('${moduleKey}')" /><select id="jFilterCol" class="java-select" onchange="renderModuleTableRows('${moduleKey}')">${filterOptsHtml}</select><input type="date" id="jFilterStartDate" class="java-input" onchange="renderModuleTableRows('${moduleKey}')" /><input type="date" id="jFilterEndDate" class="java-input" onchange="renderModuleTableRows('${moduleKey}')" /></div><div class="data-table-wrap"><table class="records-table"><thead><tr id="jTableHead"></tr></thead><tbody id="jTableBody"></tbody></table></div></div>`;
-
-      renderModuleTableRows(moduleKey);
+      container.innerHTML = `
+        <div class="java-card">
+          <div class="java-card-header">
+            <div class="java-card-title"><i class="fa-solid fa-pen-to-square"></i> ${escapeHtml(cfg.title)}</div>
+            <span class="badge-aktif">${isGlobalModule ? "TÜM VARDİYALAR" : (isAdminUser() ? "ADMIN • " + activeShift + " VARDİYA" : activeShift + " VARDİYASI")}</span>
+          </div>
+          <form id="javaModuleForm" onsubmit="saveModuleRecord(event, '${moduleKey}')">
+            <div class="java-form-grid">${fieldsHtml}</div>
+            <div class="btn-row-java">
+              <button type="submit" class="j-btn j-btn-red" id="j_submit_btn"><i class="fa-solid fa-floppy-disk"></i> ${isEditing ? "Kaydı Güncelle" : "Kaydet"}</button>
+              ${isEditing ? `<button type="button" class="j-btn j-btn-light" onclick="cancelEditRecord('${moduleKey}')">İptal</button>` : `<button type="reset" class="j-btn j-btn-light" onclick="setTimeout(()=>renderModuleWorkspace('${moduleKey}'),30)">Temizle</button>`}
+            </div>
+          </form>
+        </div>
+        ${mapSectionHtml}
+        <div class="java-card">
+          <div class="java-card-header">
+            <div class="java-card-title"><i class="fa-solid fa-table"></i> KAYIT LİSTESİ <span id="module-record-count" style="background:#0f172a;color:#fbbf24;padding:2px 9px;border-radius:999px;font-size:11px;margin-left:4px;">0</span></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="j-btn j-btn-green j-btn-sm" onclick="exportModuleExcel('${moduleKey}')"><i class="fa-solid fa-file-excel"></i> Excel</button>
+              <button type="button" class="j-btn j-btn-dark j-btn-sm" onclick="printModulePdf('${moduleKey}')"><i class="fa-solid fa-file-pdf"></i> PDF Yazdır</button>
+            </div>
+          </div>
+          <div class="filter-bar-java">
+            <input type="text" id="j_search_input" class="java-input" placeholder="Tüm alanlarda ara..." oninput="renderModuleTable('${moduleKey}')" />
+            ${shiftFilterHtml}
+            <select id="j_col_filter" class="java-select" onchange="renderModuleTable('${moduleKey}')"><option value="">${escapeHtml(cfg.filterLabel)}</option>${filterVals.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("")}</select>
+          </div>
+          <div class="data-table-wrap"><table class="records-table"><thead><tr id="j_table_head"></tr></thead><tbody id="j_table_body"></tbody></table></div>
+        </div>
+      `;
+      renderModuleTable(moduleKey);
       if (moduleKey === "Hidrant") {
         initOrUpdateHydrantMap();
-        fetchHydrantLocationToInput("jf_KONUM", null, true);
+        if (!userCurrentCoords) fetchHydrantLocationToInput("jf_KONUM", null, true);
       }
     }
 
     function getFilteredModuleRecords(moduleKey) {
-      const cfg = MODULE_CONFIGS[moduleKey]; let rows = getShiftScopedRecords(moduleKey).slice();
-      const q = (document.getElementById("jFilterSearch")?.value || "").toLowerCase().trim(), colVal = document.getElementById("jFilterCol")?.value || "", sDate = document.getElementById("jFilterStartDate")?.value || "", eDate = document.getElementById("jFilterEndDate")?.value || "";
-      if (colVal) rows = rows.filter(r => String(r[cfg.filterCol] || "").trim() === colVal);
-      if (q) rows = rows.filter(r => cfg.columns.some(c => String(r[c] || "").toLowerCase().includes(q)));
-      if (sDate || eDate) {
-        const dateCol = cfg.columns.find(c => isDateColumnName(c));
-        if (dateCol) {
-          rows = rows.filter(r => {
-            const iso = toIsoDateInput(r[dateCol] || ""); if (!iso) return true;
-            if (sDate && iso < sDate) return false; if (eDate && iso > eDate) return false; return true;
-          });
-        }
-      }
-      return rows;
+      const cfg = MODULE_CONFIGS[moduleKey]; if (!cfg) return [];
+      const q = (document.getElementById("j_search_input")?.value || "").toLowerCase().trim();
+      const colVal = document.getElementById("j_col_filter")?.value || "";
+      const shVal = document.getElementById("j_shift_filter")?.value || "";
+      const rows = getShiftScopedRecords(moduleKey).filter(r => {
+        if (shVal && normalizeShift(r["VARDİYA"] || r.vardiya || "A") !== shVal) return false;
+        if (colVal && String(r[cfg.filterCol] || "") !== colVal) return false;
+        if (q && !cfg.columns.map(c => String(r[c] || "")).join(" ").toLowerCase().includes(q)) return false;
+        return true;
+      });
+      return rows.slice().sort((a, b) => Number(b._rowIndex || 0) - Number(a._rowIndex || 0));
     }
 
-    function renderModuleTableRows(moduleKey) {
-      const cfg = MODULE_CONFIGS[moduleKey], thead = document.getElementById("jTableHead"), tbody = document.getElementById("jTableBody"); if (!cfg || !thead || !tbody) return;
-      thead.innerHTML = cfg.columns.map(c => `<th>${escapeHtml(c)}</th>`).join("") + `<th class="no-print">İŞLEM</th>`;
+    function renderModuleTable(moduleKey) {
+      const cfg = MODULE_CONFIGS[moduleKey], thead = document.getElementById("j_table_head"), tbody = document.getElementById("j_table_body");
+      if (!cfg || !thead || !tbody) return;
       const rows = getFilteredModuleRecords(moduleKey);
-      if (!rows.length) { tbody.innerHTML = `<tr><td colspan="${cfg.columns.length + 1}" style="text-align:center;color:#64748b;padding:16px;">Kayıt bulunamadı.</td></tr>`; return; }
-
+      const countEl = document.getElementById("module-record-count");
+      if (countEl) countEl.innerText = String(rows.length);
+      const extraCols = moduleKey === "Hidrant" ? ["HARİTA / YOL"] : [];
+      thead.innerHTML = cfg.columns.map(c => `<th>${escapeHtml(c)}</th>`).join("") + extraCols.map(c => `<th>${escapeHtml(c)}</th>`).join("") + `<th>İŞLEMLER</th>`;
+      if (!rows.length) { tbody.innerHTML = `<tr><td colspan="${cfg.columns.length + extraCols.length + 1}" style="text-align:center;color:#64748b;padding:16px;">Kayıt bulunamadı.</td></tr>`; return; }
       tbody.innerHTML = rows.map(r => {
-        const cells = cfg.columns.map(col => {
-          let val = r[col] || "";
-          if (col === "VARDİYA") { const rawV = String(val || activeShift).toUpperCase().trim(); val = rawV === "TÜMÜ" ? "TÜMÜ" : normalizeShift(rawV); }
-          if (isDateColumnName(col)) val = normalizeDateInput(val);
-          if (isTimeColumnName(col)) val = normalizeTimeInput(val);
-          if (col === "SUNUM LİNKİ") { const safeUrl = normalizeExternalUrl(val); if (safeUrl) return `<td><a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="j-btn j-btn-blue j-btn-sm">Sunumu Aç</a></td>`; }
-          if (col === "KONUM") {
-            const parsed = parseLatLng(val);
-            if (parsed) {
-              const coordText = `${parsed.lat.toFixed(5)}, ${parsed.lng.toFixed(5)}`;
-              const focusAction = moduleKey === "Hidrant" ? `<button type="button" class="j-btn j-btn-dark j-btn-sm" onclick="focusHydrantOnMap(${r._rowIndex},${parsed.lat},${parsed.lng})">Harita</button>` : "";
-              return `<td style="white-space:nowrap;">${escapeHtml(coordText)} ${focusAction} <button type="button" class="j-btn j-btn-green j-btn-sm" onclick="navigateFromCurrentLocationToCoords(${parsed.lat},${parsed.lng})">Yol</button></td>`;
-            }
-          }
-          return `<td>${escapeHtml(val)}</td>`;
+        const tds = cfg.columns.map(c => {
+          let v = r[c] ?? "";
+          if (isDateColumnName(c)) v = normalizeDateInput(v);
+          if (isTimeColumnName(c)) v = normalizeTimeInput(v);
+          if (c === "VARDİYA") v = normalizeShiftOrAll(v);
+          if (c === "DURUM" && moduleKey === "Hidrant") { const st = getHydrantStatusStyle(v); return `<td><span style="background:${st.bg};color:${st.textColor};padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;">${escapeHtml(v)}</span></td>`; }
+          if (c === "SUNUM LİNKİ" && v) { const safeUrl = normalizeExternalUrl(v); return safeUrl ? `<td><a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color:#2563eb;font-weight:700;">Sunumu Aç</a></td>` : `<td>${escapeHtml(v)}</td>`; }
+          return `<td>${escapeHtml(v)}</td>`;
         }).join("");
-        const actionBtn = moduleKey === "Ekipmanlar"
-          ? `<td class="no-print" style="white-space:nowrap;"><button type="button" class="j-btn j-btn-amber j-btn-sm" onclick="openEquipmentTransfer('${moduleKey}', ${r._rowIndex})">Değiştir</button> <button type="button" class="j-btn j-btn-blue j-btn-sm" onclick="startEditModuleRecord('${moduleKey}', ${r._rowIndex})">Düzenle</button> <button type="button" class="j-btn j-btn-red j-btn-sm" onclick="deleteModuleRecord('${moduleKey}', ${r._rowIndex})">Sil</button></td>`
-          : `<td class="no-print" style="white-space:nowrap;"><button type="button" class="j-btn j-btn-blue j-btn-sm" onclick="startEditModuleRecord('${moduleKey}', ${r._rowIndex})">Düzenle</button> <button type="button" class="j-btn j-btn-red j-btn-sm" onclick="deleteModuleRecord('${moduleKey}', ${r._rowIndex})">Sil</button></td>`;
-        return `<tr>${cells}${actionBtn}</tr>`;
+        let extraTd = "";
+        if (moduleKey === "Hidrant") {
+          const coords = parseLatLng(r["KONUM"]);
+          extraTd = coords ? `<td style="white-space:nowrap;"><button type="button" class="j-btn j-btn-blue j-btn-sm" onclick="focusHydrantPinOnMap(${r._rowIndex},${coords.lat},${coords.lng})">Odakla</button> <button type="button" class="j-btn j-btn-green j-btn-sm" onclick="navigateFromCurrentLocationToCoords(${coords.lat},${coords.lng})">Yol</button></td>` : `<td>-</td>`;
+        }
+        const rowShift = normalizeShift(r["VARDİYA"] || activeShift);
+        return `<tr>${tds}${extraTd}<td style="white-space:nowrap;"><button type="button" class="j-btn j-btn-amber j-btn-sm" onclick="startEditModuleRecord('${moduleKey}',${r._rowIndex},'${rowShift}')">Düzenle</button> <button type="button" class="j-btn j-btn-red j-btn-sm" onclick="deleteModuleRecord('${moduleKey}',${r._rowIndex},'${rowShift}')">Sil</button></td></tr>`;
       }).join("");
     }
 
-    function focusHydrantOnMap(rowIndex, lat, lng) { if (!hydrantMapInstance) initOrUpdateHydrantMap(); if (hydrantMapInstance) { hydrantMapInstance.setView([lat, lng], 17); const m = hydrantMarkersByRow[rowIndex]; if (m) m.openPopup(); document.getElementById("hydrant-map-container")?.scrollIntoView({ behavior: "smooth", block: "center" }); } }
-    function openEquipmentTransfer(moduleKey, rowIndex) {
-      const row = (state.modules[moduleKey] || []).find(r => Number(r._rowIndex) === Number(rowIndex)); if (!row) return;
-      editingRecordRowIndex = rowIndex;
-      const prefill = Object.assign({}, row, { "DEĞİŞİM TARİHİ": formatDateTR(new Date()), "DEĞİŞEN PERSONEL": currentSessionUser.name && currentSessionUser.name !== "Misafir" ? currentSessionUser.name : (row["EKLEYEN PERSONEL"] || "") });
-      renderModuleWorkspace(moduleKey, prefill);
-      const sel = document.getElementById("jf_DE__T_R_M_PLAKASI") || document.querySelector('[id^="jf_DE_"]'); if (sel) sel.focus();
-    }
+    function focusHydrantPinOnMap(rowIndex, lat, lng) { if (hydrantMapInstance) { hydrantMapInstance.setView([lat, lng], 16); const marker = hydrantMarkersByRow[rowIndex]; if (marker) marker.openPopup(); document.getElementById("hydrant-map-container")?.scrollIntoView({ behavior: "smooth", block: "center" }); } }
+    function startEditModuleRecord(moduleKey, rowIndex, rowShift) { requestProtectedAction("Kayıt Düzenleme Şifresi", () => { editingRecordRowIndex = Number(rowIndex); renderModuleWorkspace(moduleKey); document.getElementById("javaModuleForm")?.scrollIntoView({ behavior: "smooth", block: "start" }); }, rowShift); }
+    function cancelEditRecord(moduleKey) { editingRecordRowIndex = null; renderModuleWorkspace(moduleKey); }
 
-    function collectModuleFormRecord(moduleKey) {
-      const cfg = MODULE_CONFIGS[moduleKey], record = {};
+    async function saveModuleRecord(ev, moduleKey) {
+      ev.preventDefault(); const cfg = MODULE_CONFIGS[moduleKey]; if (!cfg) return;
+      const isEditing = editingRecordRowIndex !== null, record = {};
       cfg.fields.forEach(f => {
         const domId = "jf_" + f.id.replace(/[^a-zA-Z0-9]/g, "_"), el = document.getElementById(domId);
         if (f.type === "checkboxes") record[f.id] = Array.from(document.querySelectorAll(`.jchk_${domId}:checked`)).map(c => c.value).join(", ");
-        else if (f.type === "date") record[f.id] = normalizeDateInput(el ? el.value : "");
-        else if (f.type === "time") record[f.id] = normalizeTimeInput(el ? el.value : "");
-        else if (f.type === "trainingDuration") {
-          const maxMin = Number(state.settings.maxTrainingMinutes || 45);
-          const raw = (el ? el.value : "").trim();
-          const num = parseInt(raw.replace(/\D/g, ""), 10);
-          record[f.id] = !isNaN(num) && num > 0 ? `${Math.min(num, maxMin)} dk` : raw;
-        }
+        else if (f.type === "date") record[f.id] = el && el.value ? normalizeDateInput(el.value) : "";
+        else if (f.type === "time") record[f.id] = el && el.value ? normalizeTimeInput(el.value) : "";
+        else if (f.type === "trainingDuration") { const raw = el ? el.value.trim() : ""; const num = parseInt(raw.replace(/\D/g, ""), 10); const maxMin = Number(state.settings.maxTrainingMinutes || 45); record[f.id] = raw ? `${Math.min(maxMin, Math.max(1, isNaN(num) ? 1 : num))} dk` : ""; }
+        else if (f.id === "VARDİYA" && moduleKey !== "Firmalar" && !isAdminUser()) record[f.id] = activeShift;
         else record[f.id] = el ? el.value.trim() : "";
       });
       if (moduleKey === "Firmalar") record["VARDİYA"] = "TÜMÜ";
-      else if (!isAdminUser()) record["VARDİYA"] = activeShift;
-      else record["VARDİYA"] = normalizeShiftOrAll(record["VARDİYA"] || activeShift);
-      return record;
+      if (!isEditing) {
+        const nextNo = getNextSequentialNo(moduleKey, cfg.prefix);
+        record["SIRA NO"] = nextNo;
+        const seqNum = parseInt(String(nextNo).match(/(\d+)$/)?.[1] || "0", 10);
+        const prevMax = parseInt(localStorage.getItem(getSeqStorageKey(moduleKey)) || "0", 10);
+        if (!isNaN(seqNum) && seqNum > (isNaN(prevMax) ? 0 : prevMax)) localStorage.setItem(getSeqStorageKey(moduleKey), String(seqNum));
+      }
+      const submitBtn = document.getElementById("j_submit_btn"); if (submitBtn) submitBtn.disabled = true;
+      try {
+        const action = isEditing ? "updateRecord" : "addRecord", payload = { action, module: moduleKey, vardiya: record["VARDİYA"] || activeShift, record };
+        if (isEditing) payload.rowIndex = Number(editingRecordRowIndex);
+        if (hasBackend()) { const res = await apiPost(payload); if (res && res.ok) applyServerData(res); }
+        editingRecordRowIndex = null; renderModuleWorkspace(moduleKey);
+      } finally { if (submitBtn) submitBtn.disabled = false; }
     }
 
-    async function submitModuleForm(ev, moduleKey) {
-      ev.preventDefault(); const cfg = MODULE_CONFIGS[moduleKey], record = collectModuleFormRecord(moduleKey), isEditing = editingRecordRowIndex !== null, targetShift = normalizeShift(record["VARDİYA"] === "TÜMÜ" ? activeShift : record["VARDİYA"]);
-      const saveFn = async () => {
-        if (isEditing) {
-          const res = await apiPost({ action: "updateRecord", moduleKey, rowIndex: Number(editingRecordRowIndex), record });
-          if (res && res.ok) applyServerData(res);
-          editingRecordRowIndex = null;
-        } else {
-          const res = await apiPost({ action: "addRecord", moduleKey, record });
-          if (res && res.ok) applyServerData(res);
-        }
+    async function deleteModuleRecord(moduleKey, rowIndex, rowShift) {
+      requestProtectedAction("Kayıt Silme Şifresi", async () => {
+        const existing = (state.modules[moduleKey] || []).find(r => Number(r._rowIndex) === Number(rowIndex));
+        const seqNum = parseInt(String(existing?.["SIRA NO"] || "").match(/(\d+)$/)?.[1] || "0", 10);
+        const prevMax = parseInt(localStorage.getItem(getSeqStorageKey(moduleKey)) || "0", 10);
+        if (!isNaN(seqNum) && seqNum > (isNaN(prevMax) ? 0 : prevMax)) localStorage.setItem(getSeqStorageKey(moduleKey), String(seqNum));
+        if (hasBackend()) { const res = await apiPost({ action: "deleteRecord", module: moduleKey, rowIndex: Number(rowIndex), vardiya: rowShift || activeShift }); if (res && res.ok) applyServerData(res); }
+        if (Number(editingRecordRowIndex) === Number(rowIndex)) editingRecordRowIndex = null;
         renderModuleWorkspace(moduleKey);
-      };
-      if (moduleKey === "Egitimler") { requestProtectedAction(isEditing ? "Eğitim Güncelleme Şifresi" : "Eğitim Kayıt Şifresi", saveFn, targetShift); return; }
-      await saveFn();
+      }, rowShift || activeShift);
     }
 
-    function startEditModuleRecord(moduleKey, rowIndex) {
-      const row = (state.modules[moduleKey] || []).find(r => Number(r._rowIndex) === Number(rowIndex)); if (!row) return;
-      const targetShift = normalizeShift(row["VARDİYA"] === "TÜMÜ" ? activeShift : row["VARDİYA"]);
-      requestProtectedAction("Kayıt Düzenleme Şifresi", () => { editingRecordRowIndex = rowIndex; renderModuleWorkspace(moduleKey); window.scrollTo({ top: 0, behavior: "smooth" }); }, targetShift);
+    function buildModuleExportRows(moduleKey) {
+      const cfg = MODULE_CONFIGS[moduleKey];
+      if (!cfg) return { cfg: null, rows: [] };
+      const rawRows = getFilteredModuleRecords(moduleKey);
+      const rows = rawRows.map(r => {
+        const obj = {};
+        cfg.columns.forEach(c => {
+          let v = r[c] ?? "";
+          if (isDateColumnName(c)) v = normalizeDateInput(v);
+          if (isTimeColumnName(c)) v = normalizeTimeInput(v);
+          if (c === "VARDİYA") v = normalizeShiftOrAll(v);
+          obj[c] = String(v ?? "");
+        });
+        return obj;
+      });
+      return { cfg, rows };
     }
-    function cancelModuleEdit(moduleKey) { editingRecordRowIndex = null; renderModuleWorkspace(moduleKey); }
-    function deleteModuleRecord(moduleKey, rowIndex) {
-      const row = (state.modules[moduleKey] || []).find(r => Number(r._rowIndex) === Number(rowIndex));
-      const targetShift = normalizeShift(row?.["VARDİYA"] === "TÜMÜ" ? activeShift : row?.["VARDİYA"]);
-      requestProtectedAction("Kayıt Silme Şifresi", async () => { const res = await apiPost({ action: "deleteRecord", moduleKey, rowIndex: Number(rowIndex) }); if (res && res.ok) applyServerData(res); renderModuleWorkspace(moduleKey); }, targetShift);
+
+    function downloadCsvFallback(filename, columns, rows) {
+      const esc = val => `"${String(val ?? "").replace(/"/g, '""')}"`;
+      const lines = [columns.map(esc).join(";")];
+      rows.forEach(r => lines.push(columns.map(c => esc(r[c] ?? "")).join(";")));
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
-    function exportModuleExcelProtected(moduleKey) {
-      requestProtectedAction("Excel İndirme Şifresi", () => {
-        const cfg = MODULE_CONFIGS[moduleKey], rows = getFilteredModuleRecords(moduleKey);
-        const exportRows = rows.map(r => { const obj = {}; cfg.columns.forEach(c => { obj[c] = isDateColumnName(c) ? normalizeDateInput(r[c] || "") : (r[c] || ""); }); return obj; });
-        const ws = XLSX.utils.json_to_sheet(exportRows), wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, moduleKey.slice(0, 31)); XLSX.writeFile(wb, `${moduleKey}_${activeShift}_Vardiya_${formatDateTR(new Date()).replace(/\./g, "-")}.xlsx`);
-      }, activeShift);
+
+    function exportModuleExcel(moduleKey) {
+      requestProtectedAction("Excel Çıktı Şifresi", () => {
+        const { cfg, rows } = buildModuleExportRows(moduleKey);
+        if (!cfg) return;
+        const baseName = `${moduleKey}_${activeShift}_Vardiya_${formatDateTR(new Date()).replace(/\./g, "-")}`;
+        if (!rows.length) {
+          alert("Dışa aktarılacak kayıt bulunamadı.");
+          return;
+        }
+        try {
+          if (typeof XLSX === "undefined" || !XLSX.utils) {
+            downloadCsvFallback(`${baseName}.csv`, cfg.columns, rows);
+            return;
+          }
+          const ws = XLSX.utils.json_to_sheet(rows, { header: cfg.columns });
+          ws["!cols"] = cfg.columns.map(col => ({
+            wch: Math.min(42, Math.max(12, col.length + 4, ...rows.slice(0, 50).map(r => String(r[col] || "").length)))
+          }));
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, ws, moduleKey.slice(0, 31));
+          XLSX.writeFile(wb, `${baseName}.xlsx`);
+        } catch (err) {
+          downloadCsvFallback(`${baseName}.csv`, cfg.columns, rows);
+        }
+      });
     }
-    function printModulePdfProtected(moduleKey) { requestProtectedAction("PDF / Yazdır Şifresi", () => { renderModuleTableRows(moduleKey); setTimeout(() => window.print(), 120); }, activeShift); }
+
+    function printModulePdf(moduleKey) {
+      requestProtectedAction("PDF Yazdırma Şifresi", () => {
+        const { cfg, rows } = buildModuleExportRows(moduleKey);
+        const stage = document.getElementById("print-export-stage");
+        if (!cfg || !stage) return;
+        const headHtml = cfg.columns.map(c => `<th>${escapeHtml(c)}</th>`).join("");
+        const bodyHtml = rows.length
+          ? rows.map(r => `<tr>${cfg.columns.map(c => `<td>${escapeHtml(r[c] || "")}</td>`).join("")}</tr>`).join("")
+          : `<tr><td colspan="${cfg.columns.length}" style="text-align:center;">Kayıt bulunamadı.</td></tr>`;
+
+        stage.innerHTML = `
+          <div class="print-sheet-header">
+            <div>
+              <h1>${escapeHtml(cfg.title)}</h1>
+              <div style="font-size:9.5pt;color:#475569;">Vardiya: ${escapeHtml(activeShift)} • Toplam Kayıt: ${rows.length}</div>
+            </div>
+            <div class="print-sheet-meta">
+              Oluşturan: ${escapeHtml(currentSessionUser.name || "Murat ORTAÇ")}<br/>
+              Tarih/Saat: ${escapeHtml(formatDateTR(new Date()))} ${escapeHtml(formatTimeTR(new Date()))}
+            </div>
+          </div>
+          <table class="print-sheet-table">
+            <thead><tr>${headHtml}</tr></thead>
+            <tbody>${bodyHtml}</tbody>
+          </table>
+        `;
+
+        const cleanup = () => {
+          stage.innerHTML = "";
+          window.removeEventListener("afterprint", cleanup);
+        };
+        window.addEventListener("afterprint", cleanup);
+
+        setTimeout(() => {
+          window.print();
+          setTimeout(cleanup, 1500);
+        }, 120);
+      });
+    }
   </script>
 </body>
 </html>
